@@ -85,6 +85,33 @@
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
     }
 
+    /* Integrity Alert Banner (PRO) */
+    .alert-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      border: 1px solid #fca5a5;
+      background: #fef2f2;
+      color: #991b1b;
+      font-size: 0.84rem;
+      box-shadow: var(--shadow);
+    }
+    .alert-banner.active { display: block; }
+    .alert-banner-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .alert-banner ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.79rem; }
+    .err-box {
+      margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+      background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 0.78rem;
+      max-height: 130px; overflow-y: auto;
+    }
+    .ok-row { color: #065f46; }
+    .ng-row { color: #991b1b; }
+    button.danger { background: #fff; color: var(--bad); border-color: #fca5a5; }
+    button.danger:hover { background: #fef2f2; }
+
     /* Quick Bars */
     .quick-bars { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
     .mode-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -299,6 +326,18 @@
     </div>
   </header>
 
+  <!-- Corrupted Local Pro Data Warning Banner -->
+  <div id="corrupt-banner" class="alert-banner pro-only">
+    <div class="alert-banner-top">
+      <strong id="corrupt-banner-title">⚠ ローカル保存データに異常値を検出しました</strong>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="sm danger" onclick="repairCorruptedLocalData()">異常データを除外して整理</button>
+        <button class="sm danger" onclick="clearLocalOverrides()">全取込データを消去</button>
+      </div>
+    </div>
+    <div id="corrupt-banner-body" style="margin-top:4px;"></div>
+  </div>
+
   <!-- Category & Quick Comparison Presets -->
   <div class="quick-bars">
     <div class="mode-bar">
@@ -511,6 +550,7 @@
             <th data-sort="rrP4" class="num pro-only">P4(W)</th>
             <th data-sort="wetGrip" class="num">Grip</th>
             <th data-sort="puncture" class="num">耐パンク</th>
+            <th class="pro-only">編集</th>
           </tr>
         </thead>
         <tbody id="db-tbody"></tbody>
@@ -531,10 +571,10 @@
 <!-- BRR Table Paste Importer Modal (PRO ONLY) -->
 <dialog id="brr-import-modal">
   <h3 style="margin:0 0 6px;">BRR テーブル丸ごとコピペ取込（最新追加 &amp; Pro実測対応）</h3>
-  <p style="margin:0 0 10px; font-size:0.8rem; color:var(--text-muted);">
+  <p style="margin:0 0 10px; font-size:0.79rem; color:var(--text-muted);">
     1. BRR（Proログイン状態）の Road Overview または CX/Gravel Overview を開く<br/>
-    2. 一覧テーブルの行をドラッグ選択してコピー（<code>Ctrl+C</code> / <code>Cmd+C</code>）<br/>
-    3. 下に貼り付けて「解析プレビュー」→「DBに反映」（この端末のローカルのみ保存）
+    2. 一覧テーブルの行をコピー（<code>Ctrl+C</code> / <code>Cmd+C</code>）して下に貼り付け<br/>
+    3. <strong>自動検証ガード：</strong>範囲外（Road 4.5〜28W / CX 8〜38W）・整数誤読・逆転カーブ（P1 &lt; P2）は自動で弾きます
   </p>
   <div class="form-grid" style="margin-bottom:8px;">
     <label class="field">
@@ -550,10 +590,33 @@
   </div>
   <textarea id="brr-paste-area" rows="6" placeholder="ここにBRRのテーブル行をそのまま貼り付けてください..."></textarea>
   <div id="import-preview" class="preview-box" style="display:none;"></div>
+  <div id="import-rejected" class="err-box" style="display:none;"></div>
   <div class="modal-actions">
-    <button onclick="clearLocalOverrides()" style="margin-right:auto; color:var(--bad);">ローカル取込データを全消去</button>
+    <button class="danger" onclick="clearLocalOverrides()" style="margin-right:auto;">ローカル取込データを全消去</button>
     <button onclick="document.getElementById('brr-import-modal').close()">閉じる</button>
-    <button class="pro-btn" id="btn-apply-import" style="display:none;" onclick="applyBrrImport()">DBに反映（ローカル保存）</button>
+    <button class="pro-btn" id="btn-apply-import" style="display:none;" onclick="applyBrrImport()">正常データのみDBに反映</button>
+  </div>
+</dialog>
+
+<!-- Edit Single Tire Pro Values Modal (PRO ONLY) -->
+<dialog id="edit-tire-modal">
+  <h3 style="margin:0 0 6px;">タイヤ実測値・Pro 4段階圧データの編集</h3>
+  <p id="edit-tire-name" style="margin:0 0 10px; font-size:0.84rem; font-weight:700; color:var(--text);"></p>
+  <input type="hidden" id="edit-tire-id" />
+  <div class="form-grid">
+    <label class="field"><span>実測幅 (mm)</span><input type="number" step="0.1" id="edit-meas-w" /></label>
+    <label class="field"><span>実測重量 (g)</span><input type="number" step="1" id="edit-weight" /></label>
+    <label class="field"><span id="edit-lbl-p1">P1 (W)</span><input type="number" step="0.1" id="edit-rr-p1" placeholder="未入力可" /></label>
+    <label class="field"><span id="edit-lbl-p2">P2 基準 (W)</span><input type="number" step="0.1" id="edit-rr-p2" /></label>
+    <label class="field"><span id="edit-lbl-p3">P3 (W)</span><input type="number" step="0.1" id="edit-rr-p3" placeholder="未入力可" /></label>
+    <label class="field"><span id="edit-lbl-p4">P4 (W)</span><input type="number" step="0.1" id="edit-rr-p4" placeholder="未入力可" /></label>
+    <label class="field"><span>Wet Grip</span><input type="number" step="1" id="edit-grip" placeholder="任意" /></label>
+    <label class="field"><span>耐パンク</span><input type="number" step="1" id="edit-punc" placeholder="任意" /></label>
+  </div>
+  <div id="edit-tire-err" class="err-box" style="display:none;"></div>
+  <div class="modal-actions">
+    <button onclick="document.getElementById('edit-tire-modal').close()">キャンセル</button>
+    <button class="pro-btn" onclick="saveEditedTire()">保存（ローカル）</button>
   </div>
 </dialog>
 
@@ -834,7 +897,109 @@ let selectorCategory = "ALL";
 
 function normalizeName(s) { return (s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
 
+let corruptedLocalIssues = [];
+
+function getRrBounds(category) {
+  return category === "CX"
+    ? { min: 8.0, max: 38.0, maxStep: 10.0 }
+    : { min: 4.5, max: 28.0, maxStep: 8.0 };
+}
+
+function isValidRrNum(v, category) {
+  if (v == null || typeof v !== "number" || !Number.isFinite(v)) return false;
+  const b = getRrBounds(category);
+  return v >= b.min && v <= b.max;
+}
+
+// Check monotonicity: higher air pressure => lower or equal steel-drum RR (allow small 0.35W test noise)
+function checkCurveValidity(category, rrP1, rrBase, rrP3, rrP4) {
+  const b = getRrBounds(category);
+  const pts = [
+    ["P1", 0, rrP1],
+    ["P2", 1, rrBase],
+    ["P3", 2, rrP3],
+    ["P4", 3, rrP4]
+  ].filter(([, , v]) => v != null);
+
+  if (!pts.length) return { ok: false, reason: "RR値が空です" };
+  for (const [lbl, , v] of pts) {
+    if (!isValidRrNum(v, category)) {
+      return { ok: false, reason: `${lbl}=${v}W が適正範囲外 (${b.min}〜${b.max}W)` };
+    }
+  }
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [lblA, idxA, valA] = pts[i];
+    const [lblB, idxB, valB] = pts[i + 1];
+    const span = idxB - idxA;
+    if (valB > valA + 0.35) {
+      return { ok: false, reason: `圧力上昇でRRが逆転上昇 (${lblA}:${valA}W → ${lblB}:${valB}W)` };
+    }
+    if (valA - valB > b.maxStep * span) {
+      return { ok: false, reason: `圧力間のRR差が異常に大きい (${lblA}:${valA}W → ${lblB}:${valB}W)` };
+    }
+  }
+  return { ok: true, reason: "" };
+}
+
+function hasValidProCurve(t) {
+  if (!IS_PRO_MODE || !t) return false;
+  const count = [t.rrP1, t.rrBase, t.rrP3, t.rrP4].filter(v => v != null && Number.isFinite(v)).length;
+  if (count < 2) return false;
+  return checkCurveValidity(t.category || "ROAD", t.rrP1 ?? null, t.rrBase ?? null, t.rrP3 ?? null, t.rrP4 ?? null).ok;
+}
+
+function sanitizeLocalRecord(s, prevBuiltin) {
+  const cat = (s.category === "CX" ? "CX" : "ROAD");
+  const issues = [];
+  const nomW = (typeof s.nomWidth === "number" && s.nomWidth >= 18 && s.nomWidth <= 65) ? s.nomWidth : (prevBuiltin?.nomWidth ?? null);
+  const measW = (typeof s.measWidth === "number" && s.measWidth >= 18 && s.measWidth <= 65) ? s.measWidth : (prevBuiltin?.measWidth ?? nomW);
+  const weight = (typeof s.weight === "number" && s.weight >= 100 && s.weight <= 950) ? Math.round(s.weight) : (prevBuiltin?.weight ?? null);
+  const wetGrip = (typeof s.wetGrip === "number" && s.wetGrip >= 30 && s.wetGrip <= 100) ? Math.round(s.wetGrip) : (prevBuiltin?.wetGrip ?? null);
+  const puncture = (typeof s.puncture === "number" && s.puncture >= 5 && s.puncture <= 120) ? Math.round(s.puncture) : (prevBuiltin?.puncture ?? null);
+
+  let rrP1 = (typeof s.rrP1 === "number" && Number.isFinite(s.rrP1)) ? s.rrP1 : null;
+  let rrBase = (typeof s.rrBase === "number" && Number.isFinite(s.rrBase)) ? s.rrBase : null;
+  let rrP3 = (typeof s.rrP3 === "number" && Number.isFinite(s.rrP3)) ? s.rrP3 : null;
+  let rrP4 = (typeof s.rrP4 === "number" && Number.isFinite(s.rrP4)) ? s.rrP4 : null;
+
+  const chk = checkCurveValidity(cat, rrP1, rrBase, rrP3, rrP4);
+  let rrQuarantined = false;
+  if (!chk.ok) {
+    rrQuarantined = true;
+    issues.push(chk.reason);
+    if (prevBuiltin) {
+      rrP1 = null;
+      rrBase = prevBuiltin.rrBase;
+      rrP3 = null;
+      rrP4 = null;
+    } else {
+      // No safe built-in fallback -> reject whole tire override
+      return { tire: null, rrQuarantined: true, issues, name: s.name || "(不明)" };
+    }
+  }
+
+  return {
+    tire: {
+      ...(prevBuiltin || {}),
+      ...s,
+      category: cat,
+      brand: s.brand || extractBrand(s.name),
+      id: prevBuiltin ? prevBuiltin.id : s.id,
+      nomWidth: nomW ?? 28,
+      measWidth: measW ?? nomW ?? 28,
+      weight: weight ?? 280,
+      rrP1, rrBase, rrP3, rrP4,
+      wetGrip, puncture,
+      rrQuarantined
+    },
+    rrQuarantined,
+    issues,
+    name: s.name || prevBuiltin?.name || "(不明)"
+  };
+}
+
 function loadMergedTires() {
+  corruptedLocalIssues = [];
   const map = new Map();
   for (const t of BUILTIN_TIRES) {
     map.set(t.category + "::" + normalizeName(t.name), { ...t, brand: t.brand || extractBrand(t.name) });
@@ -842,17 +1007,56 @@ function loadMergedTires() {
   if (IS_PRO_MODE) {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      for (const s of saved) {
-        const key = s.category + "::" + normalizeName(s.name);
-        const brand = s.brand || extractBrand(s.name);
-        if (map.has(key)) {
-          const prev = map.get(key);
-          map.set(key, { ...prev, ...s, brand, id: prev.id, rrP1: s.rrP1 ?? prev.rrP1, rrBase: s.rrBase ?? prev.rrBase, rrP3: s.rrP3 ?? prev.rrP3, rrP4: s.rrP4 ?? prev.rrP4 });
-        } else { map.set(key, { ...s, brand }); }
+      if (Array.isArray(saved)) {
+        for (const s of saved) {
+          if (!s || !s.name) continue;
+          const key = (s.category === "CX" ? "CX" : "ROAD") + "::" + normalizeName(s.name);
+          const prev = map.get(key) || null;
+          const res = sanitizeLocalRecord(s, prev);
+          if (res.rrQuarantined) {
+            corruptedLocalIssues.push({ key, name: res.name, category: s.category, rawBase: s.rrBase, rawP1: s.rrP1, reasons: res.issues });
+          }
+          if (res.tire) map.set(key, res.tire);
+        }
       }
     } catch {}
   }
   return Array.from(map.values());
+}
+
+function renderCorruptBanner() {
+  const banner = document.getElementById("corrupt-banner");
+  if (!banner) return;
+  if (!IS_PRO_MODE || !corruptedLocalIssues.length) {
+    banner.classList.remove("active");
+    return;
+  }
+  banner.classList.add("active");
+  document.getElementById("corrupt-banner-title").textContent =
+    `⚠ ローカル保存データ内に異常なRR値を ${corruptedLocalIssues.length} 件検出したため、基準値で自動保護しました`;
+  const samples = corruptedLocalIssues.slice(0, 5).map(x =>
+    `<li><strong>${x.name}</strong>（保存値 P1:${x.rawP1 ?? "-"} / P2:${x.rawBase ?? "-"}W）→ ${x.reasons.join("・")}</li>`
+  ).join("");
+  document.getElementById("corrupt-banner-body").innerHTML =
+    `<ul>${samples}${corruptedLocalIssues.length > 5 ? `<li>…ほか ${corruptedLocalIssues.length - 5} 件</li>` : ""}</ul>`;
+}
+
+function repairCorruptedLocalData() {
+  if (!IS_PRO_MODE) return;
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const badKeys = new Set(corruptedLocalIssues.map(x => x.key));
+    const cleaned = saved.filter(s => {
+      const k = (s.category === "CX" ? "CX" : "ROAD") + "::" + normalizeName(s.name);
+      return !badKeys.has(k);
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
+  } catch {
+    localStorage.removeItem(STORAGE_KEY);
+  }
+  allTires = loadMergedTires();
+  renderCorruptBanner();
+  populateDbBrandFilter(); updateStatusPill(); renderAllSelectors(); renderDbTable(); updateAll();
 }
 
 let allTires = loadMergedTires();
@@ -913,7 +1117,7 @@ let lineChart = null;
 let dbSort = { key: "rrBase", asc: true };
 let pendingImportTires = [];
 
-function hasProData(t) { return IS_PRO_MODE && t && (t.rrP1 != null || t.rrP3 != null || t.rrP4 != null); }
+function hasProData(t) { return hasValidProCurve(t); }
 
 function getFilteredTiresByCategory() {
   if (selectorCategory === "ALL") return allTires;
@@ -960,28 +1164,28 @@ function applyDemoPreset(key) {
     setWheelTire("a", "rear",  "road-gp5000-tt-30", "butyl_std", "none");
     setWheelTire("b", "front", "road-gp5000-tt-30", "tpu_light", "none");
     setWheelTire("b", "rear",  "road-gp5000-tt-30", "tpu_light", "none");
-    applyEnvPreset(75, 35, "auto", 1.15, false);
+    applyEnvPreset(75, 35, "auto", "road_good", false);
   } else if (key === "clincher_vs_tlr") {
     selectorCategory = "ROAD";
     setWheelTire("a", "front", "road-gp5000-tt-30", "butyl_std", "none");
     setWheelTire("a", "rear",  "road-gp5000-tt-30", "butyl_std", "none");
     setWheelTire("b", "front", "road-gp5000-str-30", "tlr_40", "none");
     setWheelTire("b", "rear",  "road-gp5000-str-30", "tlr_40", "none");
-    applyEnvPreset(75, 35, "auto", 1.15, false);
+    applyEnvPreset(75, 35, "auto", "road_good", false);
   } else if (key === "slr_vs_gp5000") {
     selectorCategory = "ROAD";
     setWheelTire("a", "front", "road-pzero-slr-28", "tlr_40", "none");
     setWheelTire("a", "rear",  "road-pzero-rs-28",  "tlr_40", "none");
     setWheelTire("b", "front", "road-gp5000-str-28", "tlr_40", "none");
     setWheelTire("b", "rear",  "road-gp5000-str-28", "tlr_40", "none");
-    applyEnvPreset(72, 42, "auto", 1.15, false);
+    applyEnvPreset(72, 42, "auto", "road_good", false);
   } else if (key === "tlr_insert") {
     selectorCategory = "ROAD";
     setWheelTire("a", "front", "road-gp5000-str-28", "tlr_40", "none");
     setWheelTire("a", "rear",  "road-gp5000-str-28", "tlr_40", "none");
     setWheelTire("b", "front", "road-gp5000-str-28", "tlr_40", "road_light");
     setWheelTire("b", "rear",  "road-gp5000-str-28", "tlr_40", "road_light");
-    applyEnvPreset(75, 38, "auto", 1.15, false);
+    applyEnvPreset(75, 38, "auto", "road_good", false);
   } else if (key === "gravel_40") {
     selectorCategory = "CX";
     setWheelTire("a", "front", "cx-hutchinson-caracal-race-tan-40", "tlr_60", "none");
@@ -1245,26 +1449,40 @@ function calcRecommendedPressure(tire, pos, tube, insert, env) {
   };
 }
 
-// Interpolate drum RR at target pressure (bar) using Pro 4-point curve if available, else continuous power-law estimate
+// Interpolate drum RR at target pressure (bar) using validated Pro curve (2-4 pts), else continuous power-law estimate
 function getDrumRRAtBar(tire, targetBar) {
   const ptsBar = getBrrTestPressuresBar(tire);
-  const hasAllPro = IS_PRO_MODE && tire.rrP1 != null && tire.rrP3 != null && tire.rrP4 != null;
+  const b = getRrBounds(tire.category || "ROAD");
 
-  if (hasAllPro) {
-    const ptsRR = [tire.rrP1, tire.rrBase, tire.rrP3, tire.rrP4];
-    if (targetBar <= ptsBar[0]) {
-      // Extrapolate below P1 (e.g. CX 1.3 - 1.8 bar)
-      const slope = (ptsRR[1] - ptsRR[0]) / (ptsBar[1] - ptsBar[0]);
-      return { rr: Math.max(4.0, ptsRR[0] + slope * (targetBar - ptsBar[0])), isProActual: true, isEstimatedP: targetBar < ptsBar[0] - 0.1 };
+  if (hasValidProCurve(tire)) {
+    const rawPts = [
+      { bar: ptsBar[0], rr: tire.rrP1 },
+      { bar: ptsBar[1], rr: tire.rrBase },
+      { bar: ptsBar[2], rr: tire.rrP3 },
+      { bar: ptsBar[3], rr: tire.rrP4 }
+    ].filter(p => p.rr != null && Number.isFinite(p.rr));
+
+    const maxAbsSlope = tire.category === "CX" ? 6.5 : 4.0; // W/bar safety clamp
+    const safeMin = Math.max(4.0, b.min - 0.5);
+
+    if (targetBar <= rawPts[0].bar) {
+      const rawSlope = (rawPts[1].rr - rawPts[0].rr) / (rawPts[1].bar - rawPts[0].bar);
+      const slope = Math.max(-maxAbsSlope, Math.min(0, rawSlope));
+      const est = Math.min(rawPts[0].rr * 1.45, Math.max(safeMin, rawPts[0].rr + slope * (targetBar - rawPts[0].bar)));
+      return { rr: est, isProActual: true, isEstimatedP: targetBar < rawPts[0].bar - 0.1 };
     }
-    if (targetBar >= ptsBar[3]) {
-      const slope = (ptsRR[3] - ptsRR[2]) / (ptsBar[3] - ptsBar[2]);
-      return { rr: Math.max(4.0, ptsRR[3] + slope * (targetBar - ptsBar[3])), isProActual: true, isEstimatedP: false };
+    const last = rawPts[rawPts.length - 1];
+    const prev = rawPts[rawPts.length - 2];
+    if (targetBar >= last.bar) {
+      const rawSlope = (last.rr - prev.rr) / (last.bar - prev.bar);
+      const slope = Math.max(-maxAbsSlope, Math.min(0, rawSlope));
+      const est = Math.max(safeMin, last.rr + slope * (targetBar - last.bar));
+      return { rr: est, isProActual: true, isEstimatedP: targetBar > last.bar + 0.1 };
     }
-    for (let i = 0; i < 3; i++) {
-      if (targetBar >= ptsBar[i] && targetBar <= ptsBar[i + 1]) {
-        const ratio = (targetBar - ptsBar[i]) / (ptsBar[i + 1] - ptsBar[i]);
-        return { rr: ptsRR[i] + ratio * (ptsRR[i + 1] - ptsRR[i]), isProActual: true, isEstimatedP: false };
+    for (let i = 0; i < rawPts.length - 1; i++) {
+      if (targetBar >= rawPts[i].bar && targetBar <= rawPts[i + 1].bar) {
+        const ratio = (targetBar - rawPts[i].bar) / (rawPts[i + 1].bar - rawPts[i].bar);
+        return { rr: rawPts[i].rr + ratio * (rawPts[i + 1].rr - rawPts[i].rr), isProActual: true, isEstimatedP: false };
       }
     }
   }
@@ -1292,7 +1510,7 @@ function getDrumRRForSetting(tire, env, recPres) {
   const usedBar = ptsBar[idx];
   const cat = tire.category || "ROAD";
 
-  if (IS_PRO_MODE) {
+  if (IS_PRO_MODE && hasValidProCurve(tire)) {
     if (pLevel === "p1" && tire.rrP1 != null) return { rr: tire.rrP1, isProActual: true, isEstimatedP: false, usedBar };
     if (pLevel === "p2") return { rr: tire.rrBase, isProActual: false, isEstimatedP: false, usedBar };
     if (pLevel === "p3" && tire.rrP3 != null) return { rr: tire.rrP3, isProActual: true, isEstimatedP: false, usedBar };
@@ -1403,12 +1621,19 @@ function updateAll() {
         <span style="font-size:0.76rem; color:${hasWarn ? 'var(--bad)' : 'var(--text-muted)'};">${warnMsg}</span>
       `;
 
+      const proDetail = (IS_PRO_MODE && hasValidProCurve(w.tire))
+        ? `<span style="width:100%; color:var(--pro);">Pro実測(W): P1 <strong>${w.tire.rrP1 ?? "-"}</strong> / P2 <strong>${w.tire.rrBase}</strong> / P3 <strong>${w.tire.rrP3 ?? "-"}</strong> / P4 <strong>${w.tire.rrP4 ?? "-"}</strong></span>`
+        : "";
+      const guarWarn = (IS_PRO_MODE && w.tire.rrQuarantined)
+        ? `<span style="width:100%; color:var(--bad); font-weight:700;">⚠ 保存されていたPro RR値が異常だったため基準値(${w.tire.rrBase}W)で保護中</span>`
+        : "";
       document.getElementById(`meta-${key}-${pos}`).innerHTML = `
         <span>BRR幅: <strong>${w.tire.nomWidth}/${w.tire.measWidth}mm</strong></span>
         <span>補正Crr: <strong>${w.crrReal.toFixed(5)}</strong></span>
         <span>足回り: <strong>${w.totalWeightG}g</strong></span>
         <span>Grip: <strong>${w.tire.wetGrip ?? "--"}</strong></span>
         <span>耐パンク: <strong>${w.tire.puncture ?? "--"}</strong></span>
+        ${proDetail}${guarWarn}
       `;
     }
   }
@@ -1479,84 +1704,162 @@ function updateCharts(resA, resB) {
 function openBrrImportModal() {
   if (!IS_PRO_MODE) return;
   document.getElementById("import-preview").style.display = "none";
+  document.getElementById("import-rejected").style.display = "none";
   document.getElementById("btn-apply-import").style.display = "none";
   document.getElementById("brr-import-modal").showModal();
 }
 
 function parseBrrTableText(rawText, category) {
-  const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const parsed = [];
-  for (const line of lines) {
-    const anchor = line.match(/^(.+?)\s+(20[1-3]\d)\s+(TLR|TT|TU)\b(.*)$/);
+  const normRaw = (rawText || "").replace(/\u00a0/g, " ").replace(/\t+/g, " ");
+  const rawLines = normRaw.split(/\r?\n/).map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+
+  // Re-join wrapped multi-line rows copied from mobile/Safari
+  const rowAnchorRe = /^(.+?)\s+(20[1-3]\d)\s+(TLR|TT|TU)\b(.*)$/;
+  const mergedLines = [];
+  for (const l of rawLines) {
+    if (rowAnchorRe.test(l)) {
+      mergedLines.push(l);
+    } else if (mergedLines.length > 0 && !/^(Select|Brand|Width|Order By|Unlock|Remove|Enable|Showing|\d+ of \d+)/i.test(l)) {
+      mergedLines[mergedLines.length - 1] += " " + l;
+    }
+  }
+
+  const accepted = [];
+  const rejected = [];
+
+  for (const line of mergedLines) {
+    const anchor = line.match(rowAnchorRe);
     if (!anchor) continue;
     const name = anchor[1].replace(/^\s*[-•*]\s*/, "").trim();
     const year = parseInt(anchor[2], 10);
     const baseType = anchor[3];
     const rest = anchor[4];
 
-    const pairMatches = [...rest.matchAll(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/g)];
-    if (pairMatches.length < 2) continue;
+    // Match all slash-pairs (including 3-tuples like "80 / 71 / 89" or "28 / 28.0 / 25.4")
+    const slashGroups = [...rest.matchAll(/(?:Pro|\d+(?:\.\d+)?)(?:\s*\/\s*(?:Pro|\d+(?:\.\d+)?))+/g)]
+      .map(m => ({ text: m[0], index: m.index, end: m.index + m[0].length, parts: m[0].split(/\s*\/\s*/).map(p => p === "Pro" ? null : parseFloat(p)) }));
 
-    const nomWidth = parseFloat(pairMatches[0][1]);
-    const measWidth = parseFloat(pairMatches[0][2]);
-    const weight = Math.round(parseFloat(pairMatches[1][2]));
-
-    const afterWeightIdx = pairMatches[1].index + pairMatches[1][0].length;
-    const afterWeight = rest.slice(afterWeightIdx).trim();
-
-    const rrTokens = [];
-    const tokenRegex = /(Pro|\d+\.\d+|\d+)/g;
-    let m;
-    while ((m = tokenRegex.exec(afterWeight)) !== null && rrTokens.length < 4) {
-      rrTokens.push(m[1] === "Pro" ? null : parseFloat(m[1]));
+    // Find Width group (first pair with 18..65 mm) and Weight group (first pair after Width with 100..950 g)
+    const widthIdx = slashGroups.findIndex(g => g.parts.length >= 2 && g.parts[0] >= 18 && g.parts[0] <= 65 && (g.parts[1] == null || (g.parts[1] >= 18 && g.parts[1] <= 65)));
+    if (widthIdx === -1) {
+      rejected.push({ name, reason: "幅(mm)列が見つかりません", excerpt: rest.slice(0, 70) });
+      continue;
     }
-    if (rrTokens.length < 2 || rrTokens[1] == null) continue;
+    const widthGrp = slashGroups[widthIdx];
+    const nomWidth = widthGrp.parts[0];
+    const measWidth = widthGrp.parts[1] ?? nomWidth;
 
+    const weightIdx = slashGroups.findIndex((g, idx) => idx > widthIdx && g.parts.length >= 2 && g.parts[0] >= 100 && g.parts[0] <= 950 && (g.parts[1] == null || (g.parts[1] >= 100 && g.parts[1] <= 950)));
+    if (weightIdx === -1) {
+      rejected.push({ name, reason: "重量(g)列が見つかりません", excerpt: rest.slice(widthGrp.index, widthGrp.index + 80) });
+      continue;
+    }
+    const weightGrp = slashGroups[weightIdx];
+    const weight = Math.round(weightGrp.parts[1] ?? weightGrp.parts[0]);
+
+    // Slice strictly BETWEEN Weight and the NEXT slash-group (so WetGrip/Puncture/KnobHeight never leak in!)
+    const nextSlashAfterWeight = slashGroups[weightIdx + 1];
+    const rrZone = (nextSlashAfterWeight ? rest.slice(weightGrp.end, nextSlashAfterWeight.index) : rest.slice(weightGrp.end)).trim();
+
+    const rrRawTokens = [];
+    const tokenRe = /(Pro|\d+(?:\.\d+)?)/g;
+    let m;
+    while ((m = tokenRe.exec(rrZone)) !== null && rrRawTokens.length < 4) {
+      rrRawTokens.push(m[1]);
+    }
+    if (rrRawTokens.length < 2) {
+      rejected.push({ name, reason: "重量列の直後にRR(W)の数値列がありません（列ズレまたは欠損）", excerpt: rest.slice(weightGrp.end, weightGrp.end + 55).trim() });
+      continue;
+    }
+
+    const rrNums = rrRawTokens.map(tok => tok === "Pro" ? null : parseFloat(tok));
+    if (rrNums[1] == null) {
+      rejected.push({ name, reason: "基準RR(P2)が取得できません", excerpt: rrZone.slice(0, 55) });
+      continue;
+    }
+
+    // Reject if ALL numeric tokens are integers (real BRR watts always have decimals like 8.4 / 10.0)
+    const numericTokenStrs = rrRawTokens.filter(tok => tok !== "Pro");
+    const hasAnyDecimal = numericTokenStrs.some(tok => tok.includes("."));
+    const chk = checkCurveValidity(category, rrNums[0] ?? null, rrNums[1], rrNums[2] ?? null, rrNums[3] ?? null);
+    if (!chk.ok) {
+      rejected.push({ name, reason: chk.reason, excerpt: rrZone.slice(0, 60) });
+      continue;
+    }
+    if (!hasAnyDecimal && numericTokenStrs.length >= 2) {
+      rejected.push({ name, reason: "小数のない整数列のためRR(W)以外（スコア等）の疑いで除外", excerpt: rrZone.slice(0, 60) });
+      continue;
+    }
+
+    // Parse Wet Grip & Puncture strictly from slash-groups AFTER weight
     let wetGrip = null, puncture = null;
-    const gripMatch = afterWeight.match(/\b([4-9]\d)\s*\/\s*(?:Pro|\d+)\s*\/\s*(?:Pro|\d+)/);
-    if (gripMatch) wetGrip = parseInt(gripMatch[1], 10);
-    const puncMatch = afterWeight.match(/(?:Pro|\d+)\s*\/\s*(?:Pro|\d+)\s+([1-9]\d)\s*\/\s*(?:Pro|\d+)/);
-    if (puncMatch) puncture = parseInt(puncMatch[1], 10);
+    const afterGroups = slashGroups.slice(weightIdx + 1);
+    for (let i = 0; i < afterGroups.length; i++) {
+      const g = afterGroups[i];
+      if (wetGrip == null && g.parts.length === 3 && g.parts[0] != null && g.parts[0] >= 40 && g.parts[0] <= 100) {
+        wetGrip = Math.round(g.parts[0]);
+        const nextG = afterGroups[i + 1];
+        if (nextG && nextG.parts.length === 2 && nextG.parts[0] != null && nextG.parts[0] >= 10 && nextG.parts[0] <= 120) {
+          puncture = Math.round(nextG.parts[0]);
+        }
+        break;
+      }
+    }
 
-    parsed.push({
+    accepted.push({
       id: `${category.toLowerCase()}-imp-${normalizeName(name).replace(/\s+/g, "-")}`,
       brand: extractBrand(name),
       category, name, year, baseType, nomWidth, measWidth, weight,
-      rrP1: rrTokens[0], rrBase: rrTokens[1], rrP3: rrTokens[2] ?? null, rrP4: rrTokens[3] ?? null,
+      rrP1: rrNums[0] ?? null,
+      rrBase: rrNums[1],
+      rrP3: rrNums[2] ?? null,
+      rrP4: rrNums[3] ?? null,
       wetGrip, puncture
     });
   }
-  return parsed;
+  return { accepted, rejected };
 }
 
 function previewBrrPaste() {
   const text = document.getElementById("brr-paste-area").value;
   const cat = document.getElementById("import-cat").value;
-  pendingImportTires = parseBrrTableText(text, cat);
+  const { accepted, rejected } = parseBrrTableText(text, cat);
+  pendingImportTires = accepted;
+
   const box = document.getElementById("import-preview");
+  const rejBox = document.getElementById("import-rejected");
   const applyBtn = document.getElementById("btn-apply-import");
   box.style.display = "block";
 
-  if (!pendingImportTires.length) {
-    box.innerHTML = `<span style="color:var(--bad); font-weight:700;">有効なBRRタイヤ行を検出できませんでした。</span><br/>BRRのOverviewページの表の行をそのままコピーして貼り付けてください。`;
+  if (!accepted.length) {
+    box.innerHTML = `<span class="ng-row" style="font-weight:700;">有効なBRRタイヤ行を検出できませんでした（除外: ${rejected.length}件）。</span><br/>列の形式が想定と異なる可能性があります。下のエラー内容を確認するか、エラー行をそのまま共有してください。`;
     applyBtn.style.display = "none";
-    return;
+  } else {
+    const existingKeys = new Set(allTires.map(t => t.category + "::" + normalizeName(t.name)));
+    let newCnt = 0, updCnt = 0, proCnt = 0;
+    for (const t of accepted) {
+      if (existingKeys.has(t.category + "::" + normalizeName(t.name))) updCnt++; else newCnt++;
+      if (hasValidProCurve(t)) proCnt++;
+    }
+    const sampleRows = accepted.slice(0, 6).map(t =>
+      `<li class="ok-row"><strong>${t.name}</strong> (${t.year} ${t.baseType}, ${t.measWidth}mm, ${t.weight}g) → P1:${t.rrP1 ?? "-"} / P2:${t.rrBase} / P3:${t.rrP3 ?? "-"} / P4:${t.rrP4 ?? "-"} W</li>`
+    ).join("");
+    box.innerHTML = `
+      <div><strong>解析OK：${accepted.length} 本</strong>（新規: ${newCnt} / 更新: ${updCnt} / Pro検証済: ${proCnt}）${rejected.length ? ` <span class="ng-row">/ 異常値除外: ${rejected.length}本</span>` : ""}</div>
+      <ul style="margin:6px 0 0; padding-left:18px;">${sampleRows}${accepted.length > 6 ? `<li>…ほか ${accepted.length - 6} 本</li>` : ""}</ul>
+    `;
+    applyBtn.style.display = "inline-block";
   }
 
-  const existingKeys = new Set(allTires.map(t => t.category + "::" + normalizeName(t.name)));
-  let newCnt = 0, updCnt = 0, proCnt = 0;
-  for (const t of pendingImportTires) {
-    if (existingKeys.has(t.category + "::" + normalizeName(t.name))) updCnt++; else newCnt++;
-    if (hasProData(t)) proCnt++;
+  if (rejected.length) {
+    rejBox.style.display = "block";
+    const rejRows = rejected.slice(0, 5).map(r =>
+      `<li><strong>${r.name}</strong>：${r.reason} <code style="font-size:0.72rem; color:#7f1d1d;">[${r.excerpt}]</code></li>`
+    ).join("");
+    rejBox.innerHTML = `<strong>除外された行（${rejected.length}件）：</strong><ul style="margin:4px 0 0; padding-left:18px;">${rejRows}${rejected.length > 5 ? `<li>…ほか ${rejected.length - 5} 件</li>` : ""}</ul>`;
+  } else {
+    rejBox.style.display = "none";
   }
-  const sampleRows = pendingImportTires.slice(0, 6).map(t =>
-    `<li><strong>${t.name}</strong> (${t.year} ${t.baseType}, ${t.measWidth}mm, ${t.weight}g) → P1:${t.rrP1 ?? "-"} / P2:${t.rrBase} / P3:${t.rrP3 ?? "-"} / P4:${t.rrP4 ?? "-"} W</li>`
-  ).join("");
-  box.innerHTML = `
-    <div><strong>解析成功：${pendingImportTires.length} 本</strong>（新規: ${newCnt} / 更新: ${updCnt} / Pro実測: ${proCnt}）</div>
-    <ul style="margin:6px 0 0; padding-left:18px;">${sampleRows}${pendingImportTires.length > 6 ? `<li>…ほか ${pendingImportTires.length - 6} 本</li>` : ""}</ul>
-  `;
-  applyBtn.style.display = "inline-block";
 }
 
 function applyBrrImport() {
@@ -1565,12 +1868,15 @@ function applyBrrImport() {
   try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch {}
   const savedMap = new Map(saved.map(t => [t.category + "::" + normalizeName(t.name), t]));
   for (const t of pendingImportTires) {
+    const chk = checkCurveValidity(t.category, t.rrP1, t.rrBase, t.rrP3, t.rrP4);
+    if (!chk.ok) continue;
     const key = t.category + "::" + normalizeName(t.name);
     const prev = savedMap.get(key) || {};
     savedMap.set(key, { ...prev, ...t, wetGrip: t.wetGrip ?? prev.wetGrip ?? null, puncture: t.puncture ?? prev.puncture ?? null });
   }
   localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(savedMap.values())));
   allTires = loadMergedTires();
+  renderCorruptBanner();
   populateDbBrandFilter(); updateStatusPill(); renderAllSelectors(); renderDbTable(); updateAll();
   document.getElementById("brr-paste-area").value = "";
   document.getElementById("brr-import-modal").close();
@@ -1580,8 +1886,73 @@ function clearLocalOverrides() {
   if (!confirm("この端末に保存したPro取込データ・手動追加タイヤをすべて削除しますか？")) return;
   localStorage.removeItem(STORAGE_KEY);
   allTires = loadMergedTires();
+  renderCorruptBanner();
   populateDbBrandFilter(); updateStatusPill(); renderAllSelectors(); renderDbTable(); updateAll();
   document.getElementById("brr-import-modal").close();
+}
+
+function openEditTireModal(tireId) {
+  if (!IS_PRO_MODE) return;
+  const t = allTires.find(x => x.id === tireId);
+  if (!t) return;
+  document.getElementById("edit-tire-id").value = t.id;
+  document.getElementById("edit-tire-name").textContent = `${t.name} [${t.category === "CX" ? "CX/Gravel" : "Road"}]`;
+  document.getElementById("edit-meas-w").value = t.measWidth ?? "";
+  document.getElementById("edit-weight").value = t.weight ?? "";
+  const lbls = t.category === "CX" ? ["P1 XLow (W)", "P2 Low基準 (W)", "P3 Med (W)", "P4 High (W)"] : ["P1 Med (W)", "P2 High基準 (W)", "P3 Extra (W)", "P4 Ultra (W)"];
+  document.getElementById("edit-lbl-p1").textContent = lbls[0];
+  document.getElementById("edit-lbl-p2").textContent = lbls[1];
+  document.getElementById("edit-lbl-p3").textContent = lbls[2];
+  document.getElementById("edit-lbl-p4").textContent = lbls[3];
+  document.getElementById("edit-rr-p1").value = t.rrP1 ?? "";
+  document.getElementById("edit-rr-p2").value = t.rrBase ?? "";
+  document.getElementById("edit-rr-p3").value = t.rrP3 ?? "";
+  document.getElementById("edit-rr-p4").value = t.rrP4 ?? "";
+  document.getElementById("edit-grip").value = t.wetGrip ?? "";
+  document.getElementById("edit-punc").value = t.puncture ?? "";
+  document.getElementById("edit-tire-err").style.display = "none";
+  document.getElementById("edit-tire-modal").showModal();
+}
+
+function saveEditedTire() {
+  if (!IS_PRO_MODE) return;
+  const id = document.getElementById("edit-tire-id").value;
+  const t = allTires.find(x => x.id === id);
+  if (!t) return;
+  const parseOpt = elId => {
+    const raw = document.getElementById(elId).value.trim();
+    return raw === "" ? null : parseFloat(raw);
+  };
+  const rrP1 = parseOpt("edit-rr-p1");
+  const rrBase = parseOpt("edit-rr-p2");
+  const rrP3 = parseOpt("edit-rr-p3");
+  const rrP4 = parseOpt("edit-rr-p4");
+  const chk = checkCurveValidity(t.category, rrP1, rrBase, rrP3, rrP4);
+  const errEl = document.getElementById("edit-tire-err");
+  if (!chk.ok || rrBase == null) {
+    errEl.style.display = "block";
+    errEl.textContent = `保存できません：${rrBase == null ? "P2基準RRを入力してください" : chk.reason}`;
+    return;
+  }
+
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch {}
+  const key = t.category + "::" + normalizeName(t.name);
+  const savedMap = new Map(saved.map(x => [(x.category === "CX" ? "CX" : "ROAD") + "::" + normalizeName(x.name), x]));
+  savedMap.set(key, {
+    ...t,
+    measWidth: parseOpt("edit-meas-w") ?? t.measWidth,
+    weight: Math.round(parseOpt("edit-weight") ?? t.weight),
+    rrP1, rrBase, rrP3, rrP4,
+    wetGrip: parseOpt("edit-grip") ?? t.wetGrip,
+    puncture: parseOpt("edit-punc") ?? t.puncture,
+    isEstimatedRR: false
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(savedMap.values())));
+  allTires = loadMergedTires();
+  renderCorruptBanner();
+  populateDbBrandFilter(); updateStatusPill(); renderAllSelectors(); renderDbTable(); updateAll();
+  document.getElementById("edit-tire-modal").close();
 }
 
 // === 6. Event Handlers (Brand -> Model) & Table ===
@@ -1700,6 +2071,7 @@ function renderDbTable() {
       <td class="num pro-only">${t.rrP4 != null ? t.rrP4.toFixed(1) : '<span style="color:#94a3b8;">--</span>'}</td>
       <td class="num">${t.wetGrip ?? "--"}</td>
       <td class="num">${t.puncture ?? "--"}</td>
+      <td class="pro-only"><button class="sm" onclick="openEditTireModal('${t.id}')">編集</button></td>
     </tr>
   `).join("");
 }
@@ -1709,16 +2081,23 @@ function saveNewTire() {
   if (!IS_PRO_MODE) return;
   const name = document.getElementById("new-name").value.trim();
   if (!name) { alert("銘柄名を入力してください。"); return; }
+  const cat = document.getElementById("new-cat").value;
+  const rrVal = parseFloat(document.getElementById("new-rr").value);
+  if (!isValidRrNum(rrVal, cat)) {
+    const b = getRrBounds(cat);
+    alert(`基準RRは ${b.min}〜${b.max} W の範囲で入力してください。`);
+    return;
+  }
   const newTire = {
     id: "user-" + Date.now(),
     brand: extractBrand(name),
-    category: document.getElementById("new-cat").value,
+    category: cat,
     name, year: 2026,
     baseType: document.getElementById("new-type").value,
     nomWidth: +document.getElementById("new-nom-w").value || 28,
     measWidth: +document.getElementById("new-meas-w").value || 28,
     weight: +document.getElementById("new-weight").value || 260,
-    rrBase: +document.getElementById("new-rr").value || 10.5,
+    rrBase: rrVal,
     wetGrip: +document.getElementById("new-grip").value || null,
     puncture: +document.getElementById("new-punc").value || null
   };
@@ -1751,10 +2130,19 @@ function importDataJson(ev) {
     try {
       const arr = JSON.parse(reader.result);
       if (!Array.isArray(arr)) throw new Error("Invalid format");
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      const valid = [];
+      let skipped = 0;
+      for (const item of arr) {
+        if (!item || !item.name) { skipped++; continue; }
+        const cat = item.category === "CX" ? "CX" : "ROAD";
+        const chk = checkCurveValidity(cat, item.rrP1 ?? null, item.rrBase ?? null, item.rrP3 ?? null, item.rrP4 ?? null);
+        if (chk.ok) valid.push(item); else skipped++;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(valid));
       allTires = loadMergedTires();
+      renderCorruptBanner();
       populateDbBrandFilter(); updateStatusPill(); renderAllSelectors(); renderDbTable(); updateAll();
-      alert(`${arr.length}本のタイヤデータをローカルに読み込みました。`);
+      alert(`${valid.length}本を読み込みました。${skipped ? `（異常値・不正形式 ${skipped}本は除外）` : ""}`);
     } catch { alert("JSONの読み込みに失敗しました。"); }
   };
   reader.readAsText(file);
@@ -1793,6 +2181,7 @@ document.querySelectorAll("th[data-sort]").forEach(th => {
   });
 });
 
+renderCorruptBanner();
 populateDbBrandFilter();
 syncEnvLabels();
 updateStatusPill();
