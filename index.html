@@ -315,6 +315,7 @@
       <button class="preset-chip" onclick="applyDemoPreset('slr_vs_gp5000')">P Zero SL-R/RS vs GP5000 S TR</button>
       <button class="preset-chip" onclick="applyDemoPreset('tlr_insert')">インサート無し vs 有り</button>
       <button class="preset-chip" onclick="applyDemoPreset('gravel_40')">グラベル40C（Caracal vs G-One RS）</button>
+      <button class="preset-chip" onclick="applyDemoPreset('cx_race_15')">CXレース33C（1.5bar運用：Grifo vs Mix）</button>
     </div>
   </div>
 
@@ -379,10 +380,11 @@
       <span class="badge badge-pro pro-only">Pro取込済みは推奨圧に応じた実測補間で計算</span>
     </div>
     <div class="env-presets">
-      <button class="preset-chip" onclick="applyEnvPreset(75, 30, 'auto', 1.25)">ロングライド（30km/h・公道）</button>
-      <button class="preset-chip" onclick="applyEnvPreset(75, 35, 'auto', 1.15)">ファストラン（35km/h・良路）</button>
-      <button class="preset-chip" onclick="applyEnvPreset(72, 42, 'auto', 1.15)">レース巡航（42km/h・良路）</button>
-      <button class="preset-chip" onclick="applyEnvPreset(78, 25, 'auto', 1.50)">グラベル / CX（25km/h・ダート）</button>
+      <button class="preset-chip" onclick="applyEnvPreset(75, 30, 'auto', 'road_std')">ロングライド（30km/h・公道）</button>
+      <button class="preset-chip" onclick="applyEnvPreset(75, 35, 'auto', 'road_good')">ファストラン（35km/h・良路）</button>
+      <button class="preset-chip" onclick="applyEnvPreset(72, 42, 'auto', 'road_good')">レース巡航（42km/h・良路）</button>
+      <button class="preset-chip" onclick="applyEnvPreset(78, 28, 'auto', 'gravel_hard')">グラベル（28km/h・ダート）</button>
+      <button class="preset-chip" onclick="applyEnvPreset(72, 22, 'auto', 'cx_std')">CXレース（22km/h・芝/土 1.5bar帯）</button>
     </div>
     <div class="env-grid">
       <div class="slider-field">
@@ -403,9 +405,13 @@
           <option value="17">17 mm（旧来ロード標準）</option>
           <option value="19">19 mm（標準ロード）</option>
           <option value="21" selected>21 mm（現行ロード標準）</option>
+          <option value="22">22 mm（22mm内幅ロード / オールロード）</option>
           <option value="23">23 mm（ワイドロード / グラベル）</option>
-          <option value="23.5">23.5 mm（ENVE 4.5 PRO 等）</option>
+          <option value="23.5">23.5 mm（ENVE SES 4.5 PRO 等）</option>
           <option value="25">25 mm（ワイドフックレス / グラベル）</option>
+          <option value="27">27 mm（ワイドグラベル）</option>
+          <option value="30">30 mm（スーパーワイドグラベル / XC）</option>
+          <option value="35">35 mm（35mmスーパーワイド / プラス）</option>
         </select>
         <label class="check-row">
           <input type="checkbox" id="env-hookless" />
@@ -416,22 +422,30 @@
         <span>空気圧の適用モード</span>
         <select id="env-pressure-level">
           <option value="auto" selected>★ 推奨適正圧に自動連動（おすすめ）</option>
-          <option value="p1">手動：低圧寄り（Road: Med / CX: XLow）</option>
-          <option value="p2">手動：BRR基準圧（Road: High / CX: Low）</option>
-          <option value="p3">手動：やや高圧（Road: Extra / CX: Med）</option>
-          <option value="p4">手動：高圧寄り（Road: Ultra / CX: High）</option>
+          <option value="custom_bar">手動：任意空気圧（bar）を直接指定（1.15〜7.5bar）</option>
+          <option value="p1">手動：BRR P1（Road: Med / CX: XLow）</option>
+          <option value="p2">手動：BRR P2基準圧（Road: High / CX: Low）</option>
+          <option value="p3">手動：BRR P3（Road: Extra / CX: Med）</option>
+          <option value="p4">手動：BRR P4（Road: Ultra / CX: High）</option>
         </select>
+        <div id="custom-bar-wrap" style="display:none; margin-top:6px;">
+          <div class="slider-top"><span>指定空気圧</span><span class="slider-val" id="val-custom-bar">1.50 bar (22 psi)</span></div>
+          <input type="range" id="env-custom-bar" min="1.15" max="7.50" step="0.05" value="1.50" />
+        </div>
       </label>
       <label class="field">
         <span>路面コンディション（圧＆抵抗に反映）</span>
         <select id="env-surface">
-          <option value="1.00">スチールドラム基準（×1.00）</option>
-          <option value="1.10">極上サーキット舗装（×1.10）</option>
-          <option value="1.15" selected>良好な公道アスファルト（×1.15）</option>
-          <option value="1.25">標準的な日本の公道（×1.25）</option>
-          <option value="1.38">荒れた舗装・チップシール（×1.38）</option>
-          <option value="1.50">締まったグラベル・林道（×1.50）</option>
-          <option value="1.80">荒れたグラベル・芝・CX（×1.80）</option>
+          <option value="drum">スチールドラム基準（×1.00）</option>
+          <option value="circuit">極上サーキット舗装（×1.10）</option>
+          <option value="road_good" selected>良好な公道アスファルト（×1.15）</option>
+          <option value="road_std">標準的な日本の公道（×1.25）</option>
+          <option value="road_rough">荒れた舗装・チップシール（×1.38）</option>
+          <option value="gravel_hard">締まったグラベル・林道（×1.50）</option>
+          <option value="gravel_rough">荒れたグラベル（×1.75）</option>
+          <option value="cx_dry">CXレース：ドライ・硬質ダート（目安 1.6〜1.8bar）</option>
+          <option value="cx_std">CXレース：標準・芝/土/キャンバー（目安 1.4〜1.6bar）</option>
+          <option value="cx_mud">CXレース：マッド・泥/深砂（目安 1.2〜1.4bar）</option>
         </select>
       </label>
     </div>
@@ -743,7 +757,76 @@ const BUILTIN_TIRES = [
   { id: "cx-challenge-getaway-45", category: "CX", name: "Challenge Getaway Pro HTLR 45", year: 2024, baseType: "TLR", nomWidth: 45, measWidth: 46, weight: 562, rrBase: 17.8, wetGrip: 55, puncture: 53 },
   { id: "cx-pirelli-cinturato-h-40", category: "CX", name: "Pirelli Cinturato Gravel H SmartEvo GR 40", year: 2026, baseType: "TLR", nomWidth: 40, measWidth: 39, weight: 522, rrBase: 17.9, wetGrip: 81, puncture: 46 },
   { id: "cx-schwalbe-gone-rx-pro-45", category: "CX", name: "Schwalbe G-One RX Pro 45", year: 2025, baseType: "TLR", nomWidth: 45, measWidth: 42, weight: 612, rrBase: 18.0, wetGrip: 55, puncture: 31 },
-  { id: "cx-tufo-thundero-44", category: "CX", name: "Tufo Gravel Thundero 44", year: 2023, baseType: "TLR", nomWidth: 44, measWidth: 43, weight: 476, rrBase: 18.1, wetGrip: 76, puncture: 32 }
+  { id: "cx-tufo-thundero-44", category: "CX", name: "Tufo Gravel Thundero 44", year: 2023, baseType: "TLR", nomWidth: 44, measWidth: 43, weight: 476, rrBase: 18.1, wetGrip: 76, puncture: 32 },
+  // --- IRC ROAD (BRR Measured + Official Spec with Estimated RR) ---
+  { id: "road-irc-formula-rbcc-25-2021", category: "ROAD", name: "IRC Formula Pro Tubeless RBCC 25", year: 2021, baseType: "TLR", nomWidth: 25, measWidth: 25, weight: 270, rrBase: 17.5, wetGrip: 64, puncture: 48 },
+  { id: "road-irc-formula-speed-edge-25", category: "ROAD", name: "IRC Formula Pro TLR Speed Edge 25", year: 2025, baseType: "TLR", nomWidth: 25, measWidth: 25, weight: 225, rrBase: 11.8, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-irc-formula-speed-edge-28", category: "ROAD", name: "IRC Formula Pro TLR Speed Edge 28", year: 2025, baseType: "TLR", nomWidth: 28, measWidth: 28, weight: 260, rrBase: 11.5, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-irc-formula-slight-g6-25", category: "ROAD", name: "IRC Formula Pro TLR S-Light (Gen 6) 25", year: 2024, baseType: "TLR", nomWidth: 25, measWidth: 25, weight: 220, rrBase: 14.5, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-irc-formula-slight-g6-28", category: "ROAD", name: "IRC Formula Pro TLR S-Light (Gen 6) 28", year: 2024, baseType: "TLR", nomWidth: 28, measWidth: 28, weight: 255, rrBase: 14.2, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-irc-formula-slight-g6-30", category: "ROAD", name: "IRC Formula Pro TLR S-Light (Gen 6) 30", year: 2024, baseType: "TLR", nomWidth: 30, measWidth: 30, weight: 275, rrBase: 14.0, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-irc-formula-rbcc-g6-28", category: "ROAD", name: "IRC Formula Pro TL RBCC (Gen 6) 28", year: 2024, baseType: "TLR", nomWidth: 28, measWidth: 28, weight: 310, rrBase: 15.5, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-irc-formula-rbcc-g6-30", category: "ROAD", name: "IRC Formula Pro TL RBCC (Gen 6) 30", year: 2024, baseType: "TLR", nomWidth: 30, measWidth: 30, weight: 335, rrBase: 15.3, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-irc-formula-xguard-g6-28", category: "ROAD", name: "IRC Formula Pro TL X-Guard (Gen 6) 28", year: 2024, baseType: "TLR", nomWidth: 28, measWidth: 28, weight: 345, rrBase: 17.5, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-irc-aspite-speed-edge-25", category: "ROAD", name: "IRC Aspite Pro Speed Edge 25", year: 2025, baseType: "TT", nomWidth: 25, measWidth: 25, weight: 180, rrBase: 13.0, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-irc-aspite-speed-edge-28", category: "ROAD", name: "IRC Aspite Pro Speed Edge 28", year: 2025, baseType: "TT", nomWidth: 28, measWidth: 28, weight: 200, rrBase: 12.8, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-irc-aspite-slight-25", category: "ROAD", name: "IRC Aspite Pro S-Light 25", year: 2022, baseType: "TT", nomWidth: 25, measWidth: 25, weight: 200, rrBase: 15.5, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-irc-aspite-slight-28", category: "ROAD", name: "IRC Aspite Pro S-Light 28", year: 2022, baseType: "TT", nomWidth: 28, measWidth: 28, weight: 220, rrBase: 15.2, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-irc-aspite-rbcc-25", category: "ROAD", name: "IRC Aspite Pro RBCC 25", year: 2022, baseType: "TT", nomWidth: 25, measWidth: 25, weight: 220, rrBase: 16.8, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-irc-aspite-rbcc-28", category: "ROAD", name: "IRC Aspite Pro RBCC 28", year: 2022, baseType: "TT", nomWidth: 28, measWidth: 28, weight: 250, rrBase: 16.5, wetGrip: null, puncture: null, isEstimatedRR: true },
+
+  // --- IRC CX / GRAVEL (BRR Measured + Official Spec with Estimated RR) ---
+  { id: "cx-irc-boken-doublecross-42", category: "CX", name: "IRC Boken Doublecross 42", year: 2023, baseType: "TLR", nomWidth: 42, measWidth: 42, weight: 540, rrBase: 26.3, wetGrip: 70, puncture: 30 },
+  { id: "cx-irc-boken-pro-42", category: "CX", name: "IRC Boken Pro TLR 42", year: 2024, baseType: "TLR", nomWidth: 42, measWidth: 42, weight: 430, rrBase: 18.5, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "cx-irc-boken-pro-47", category: "CX", name: "IRC Boken Pro TLR 47", year: 2024, baseType: "TLR", nomWidth: 47, measWidth: 47, weight: 510, rrBase: 18.8, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "cx-irc-boken-light-36", category: "CX", name: "IRC Boken Light TLR 36", year: 2025, baseType: "TLR", nomWidth: 36, measWidth: 36, weight: 430, rrBase: 19.5, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "cx-irc-boken-light-40", category: "CX", name: "IRC Boken Light TLR 40", year: 2025, baseType: "TLR", nomWidth: 40, measWidth: 40, weight: 460, rrBase: 19.2, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "cx-irc-boken-dc-light-38", category: "CX", name: "IRC Boken Doublecross Light TLR 38", year: 2025, baseType: "TLR", nomWidth: 38, measWidth: 38, weight: 470, rrBase: 23.5, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "cx-irc-boken-dc-light-42", category: "CX", name: "IRC Boken Doublecross Light TLR 42", year: 2025, baseType: "TLR", nomWidth: 42, measWidth: 42, weight: 505, rrBase: 23.8, wetGrip: null, puncture: null, isEstimatedRR: true },
+
+  // --- PANARACER ROAD (BRR Measured + Official Spec with Estimated RR) ---
+  { id: "road-panaracer-agilest-tlr-28", category: "ROAD", name: "Panaracer Agilest TLR 28", year: 2023, baseType: "TLR", nomWidth: 28, measWidth: 28, weight: 250, rrBase: 13.3, wetGrip: 67, puncture: 40 },
+  { id: "road-panaracer-race-a-evo3-25", category: "ROAD", name: "Panaracer Race A Evo 3 25", year: 2018, baseType: "TT", nomWidth: 25, measWidth: 25, weight: 230, rrBase: 19.0, wetGrip: null, puncture: 75 },
+  { id: "road-panaracer-agilest-fast-tlr-25", category: "ROAD", name: "Panaracer Agilest Fast TLR 25", year: 2025, baseType: "TLR", nomWidth: 25, measWidth: 25, weight: 235, rrBase: 10.4, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-panaracer-agilest-fast-tlr-30", category: "ROAD", name: "Panaracer Agilest Fast TLR 30", year: 2025, baseType: "TLR", nomWidth: 30, measWidth: 30, weight: 295, rrBase: 10.0, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-panaracer-agilest-tlr-25", category: "ROAD", name: "Panaracer Agilest TLR 25", year: 2023, baseType: "TLR", nomWidth: 25, measWidth: 25, weight: 220, rrBase: 13.6, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-panaracer-agilest-tlr-30", category: "ROAD", name: "Panaracer Agilest TLR 30", year: 2023, baseType: "TLR", nomWidth: 30, measWidth: 30, weight: 270, rrBase: 13.1, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-panaracer-agilest-tlr-32", category: "ROAD", name: "Panaracer Agilest TLR 32", year: 2023, baseType: "TLR", nomWidth: 32, measWidth: 32, weight: 310, rrBase: 13.0, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-panaracer-agilest-duro-tlr-28", category: "ROAD", name: "Panaracer Agilest Duro TLR 28", year: 2023, baseType: "TLR", nomWidth: 28, measWidth: 28, weight: 270, rrBase: 15.8, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-panaracer-agilest-duro-tlr-30", category: "ROAD", name: "Panaracer Agilest Duro TLR 30", year: 2023, baseType: "TLR", nomWidth: 30, measWidth: 30, weight: 290, rrBase: 15.5, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-panaracer-agxero-duro-tlr-30", category: "ROAD", name: "Panaracer Agxero Duro TLR 30", year: 2026, baseType: "TLR", nomWidth: 30, measWidth: 30, weight: 290, rrBase: 13.7, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-panaracer-agilest-light-25", category: "ROAD", name: "Panaracer Agilest Light 25", year: 2022, baseType: "TT", nomWidth: 25, measWidth: 25, weight: 170, rrBase: 14.5, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-panaracer-agilest-light-28", category: "ROAD", name: "Panaracer Agilest Light 28", year: 2023, baseType: "TT", nomWidth: 28, measWidth: 28, weight: 190, rrBase: 14.2, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-panaracer-agilest-25", category: "ROAD", name: "Panaracer Agilest 25", year: 2022, baseType: "TT", nomWidth: 25, measWidth: 25, weight: 190, rrBase: 15.0, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-panaracer-agilest-28", category: "ROAD", name: "Panaracer Agilest 28", year: 2022, baseType: "TT", nomWidth: 28, measWidth: 28, weight: 210, rrBase: 14.7, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "road-panaracer-agilest-30", category: "ROAD", name: "Panaracer Agilest 30", year: 2023, baseType: "TT", nomWidth: 30, measWidth: 30, weight: 230, rrBase: 14.5, wetGrip: null, puncture: null, isEstimatedRR: true },
+
+  // --- PANARACER CX / GRAVEL (BRR Measured + Official Spec with Estimated RR) ---
+  { id: "cx-panaracer-gk-slick-40", category: "CX", name: "Panaracer GravelKing Slick 40", year: 2025, baseType: "TLR", nomWidth: 40, measWidth: 39, weight: 410, rrBase: 18.4, wetGrip: 61, puncture: 35 },
+  { id: "cx-panaracer-gk-slick-r-40", category: "CX", name: "Panaracer GravelKing Slick R 40", year: 2024, baseType: "TLR", nomWidth: 40, measWidth: 39, weight: 380, rrBase: 18.9, wetGrip: 60, puncture: 40 },
+  { id: "cx-panaracer-gk-ss-tlc-40", category: "CX", name: "Panaracer GravelKing SS TLC 40", year: 2021, baseType: "TLR", nomWidth: 40, measWidth: 38, weight: 410, rrBase: 19.2, wetGrip: 64, puncture: 45 },
+  { id: "cx-panaracer-gk-zx-r-45", category: "CX", name: "Panaracer GravelKing ZX R 45", year: 2026, baseType: "TLR", nomWidth: 45, measWidth: 43, weight: 490, rrBase: 20.2, wetGrip: 71, puncture: 44 },
+  { id: "cx-panaracer-gk-sk-tlc-40", category: "CX", name: "Panaracer GravelKing SK TLC 40", year: 2020, baseType: "TLR", nomWidth: 40, measWidth: 38, weight: 410, rrBase: 20.9, wetGrip: 64, puncture: 28 },
+  { id: "cx-panaracer-gk-x1-r-40", category: "CX", name: "Panaracer GravelKing X1 R 40", year: 2024, baseType: "TLR", nomWidth: 40, measWidth: 39, weight: 460, rrBase: 21.6, wetGrip: 70, puncture: 28 },
+  { id: "cx-panaracer-gk-x1-plus-40", category: "CX", name: "Panaracer GravelKing X1 Plus 40", year: 2024, baseType: "TLR", nomWidth: 40, measWidth: 39, weight: 530, rrBase: 22.0, wetGrip: 68, puncture: 28 },
+  { id: "cx-panaracer-gk-x1-40", category: "CX", name: "Panaracer GravelKing X1 40", year: 2024, baseType: "TLR", nomWidth: 40, measWidth: 39, weight: 480, rrBase: 22.1, wetGrip: 65, puncture: 28 },
+  { id: "cx-panaracer-gk-plus-tlc-35", category: "CX", name: "Panaracer GravelKing Plus TLC 35", year: 2021, baseType: "TLR", nomWidth: 35, measWidth: 35, weight: 356, rrBase: 23.1, wetGrip: 61, puncture: 47 },
+  { id: "cx-panaracer-gk-ss-plus-40", category: "CX", name: "Panaracer GravelKing SS Plus TLC 40", year: 2021, baseType: "TLR", nomWidth: 40, measWidth: 36, weight: 474, rrBase: 25.5, wetGrip: 64, puncture: 70 },
+  { id: "cx-panaracer-gk-x1-r-35", category: "CX", name: "Panaracer GravelKing X1 R 35", year: 2024, baseType: "TLR", nomWidth: 35, measWidth: 35, weight: 390, rrBase: 21.2, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "cx-panaracer-gk-x1-r-45", category: "CX", name: "Panaracer GravelKing X1 R 45", year: 2024, baseType: "TLR", nomWidth: 45, measWidth: 44, weight: 510, rrBase: 22.0, wetGrip: null, puncture: null, isEstimatedRR: true },
+  // --- CX RACE 32/33C (BRR Measured + Official Spec with Estimated RR) ---
+  { id: "cx-challenge-grifo-pro-33", category: "CX", name: "Challenge Grifo Pro 33", year: 2020, baseType: "TLR", nomWidth: 33, measWidth: 32, weight: 340, rrBase: 25.7, wetGrip: 52, puncture: 39 },
+  { id: "cx-vittoria-terreno-mix-33", category: "CX", name: "Vittoria Terreno Mix TNT G+ 2.0 33", year: 2020, baseType: "TLR", nomWidth: 33, measWidth: 32, weight: 380, rrBase: 25.6, wetGrip: 62, puncture: 38 },
+  { id: "cx-vittoria-terreno-wet-33", category: "CX", name: "Vittoria Terreno Wet TNT G+ 2.0 33", year: 2020, baseType: "TLR", nomWidth: 33, measWidth: 32, weight: 390, rrBase: 28.4, wetGrip: 58, puncture: 40 },
+  { id: "cx-vittoria-terreno-dry-33", category: "CX", name: "Vittoria Terreno Dry TNT G+ 2.0 33", year: 2020, baseType: "TLR", nomWidth: 33, measWidth: 32, weight: 370, rrBase: 22.5, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "cx-challenge-chicane-pro-33", category: "CX", name: "Challenge Chicane Pro HTLR 33", year: 2023, baseType: "TLR", nomWidth: 33, measWidth: 32, weight: 325, rrBase: 21.8, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "cx-challenge-babylimus-pro-33", category: "CX", name: "Challenge Baby Limus Pro HTLR 33", year: 2023, baseType: "TLR", nomWidth: 33, measWidth: 32, weight: 345, rrBase: 26.5, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "cx-challenge-limus-pro-33", category: "CX", name: "Challenge Limus Pro HTLR 33", year: 2023, baseType: "TLR", nomWidth: 33, measWidth: 32, weight: 355, rrBase: 29.0, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "cx-irc-serac-cx-edge-32", category: "CX", name: "IRC Serac CX Edge TLR 32", year: 2022, baseType: "TLR", nomWidth: 32, measWidth: 32, weight: 345, rrBase: 23.2, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "cx-irc-serac-cx-32", category: "CX", name: "IRC Serac CX TLR 32", year: 2022, baseType: "TLR", nomWidth: 32, measWidth: 32, weight: 340, rrBase: 25.5, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "cx-irc-serac-cx-mud-32", category: "CX", name: "IRC Serac CX Mud TLR 32", year: 2022, baseType: "TLR", nomWidth: 32, measWidth: 32, weight: 355, rrBase: 28.5, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "cx-irc-serac-cx-sand-32", category: "CX", name: "IRC Serac CX Sand TLR 32", year: 2022, baseType: "TLR", nomWidth: 32, measWidth: 32, weight: 335, rrBase: 21.5, wetGrip: null, puncture: null, isEstimatedRR: true },
+  { id: "cx-panaracer-albit-33", category: "CX", name: "Panaracer Albit TLR 33", year: 2024, baseType: "TLR", nomWidth: 33, measWidth: 33, weight: 350, rrBase: 25.0, wetGrip: null, puncture: null, isEstimatedRR: true }
 ];
 
 const STORAGE_KEY = "brr_sim_local_tires_v2";
@@ -793,9 +876,10 @@ const EST_PRESSURE_MULT = {
 };
 
 const INSERT_OPTIONS = [
-  { id: "none", label: "インサートなし（0g）", weight: 0, deltaNormal: 0.0, deltaLowP: 0.0 },
-  { id: "road_light", label: "ロード軽量インサート（Air-Liner Road等 25g）", weight: 25, deltaNormal: 0.0, deltaLowP: 0.3 },
-  { id: "gravel_mid", label: "グラベル/CXインサート（48g）", weight: 48, deltaNormal: 0.4, deltaLowP: 0.8 }
+  { id: "none", label: "インサートなし（0g）", weight: 0, deltaNormal: 0.0, deltaLowP: 0.0, presDrop: 0.0 },
+  { id: "road_light", label: "ロード軽量インサート（Air-Liner Road等 25g）", weight: 25, deltaNormal: 0.0, deltaLowP: 0.3, presDrop: 0.15 },
+  { id: "cx_race", label: "CXレース用インサート（Air-Liner CX等 40g）", weight: 40, deltaNormal: 0.25, deltaLowP: 0.55, presDrop: 0.12 },
+  { id: "gravel_mid", label: "グラベル厚手インサート（48g）", weight: 48, deltaNormal: 0.4, deltaLowP: 0.8, presDrop: 0.20 }
 ];
 
 const DEFAULT_STATE = {
@@ -807,7 +891,20 @@ const DEFAULT_STATE = {
     front: { brand: "Continental", tireId: "road-gp5000-str-28", tubeId: "tlr_40", insertId: "road_light", custom: { category: "ROAD", width: 28, rr: 10.0, weight: 270, baseType: "TLR", wetGrip: 75, puncture: 40 } },
     rear:  { brand: "Continental", tireId: "road-gp5000-str-28", tubeId: "tlr_40", insertId: "road_light", custom: { category: "ROAD", width: 28, rr: 10.0, weight: 270, baseType: "TLR", wetGrip: 75, puncture: 40 } }
   },
-  env: { weight: 75, speed: 35, frontBias: 45, rimWidth: 21, isHookless: false, pressureLevel: "auto", surfaceFactor: 1.15 }
+  env: { weight: 75, speed: 35, frontBias: 45, rimWidth: 21, isHookless: false, pressureLevel: "auto", customBar: 1.50, surfaceKey: "road_good" }
+};
+
+const SURFACE_CONFIG = {
+  drum:         { factor: 1.00, mult: 1.06, isCx: false },
+  circuit:      { factor: 1.10, mult: 1.03, isCx: false },
+  road_good:    { factor: 1.15, mult: 1.00, isCx: false },
+  road_std:     { factor: 1.25, mult: 0.96, isCx: false },
+  road_rough:   { factor: 1.38, mult: 0.90, isCx: false },
+  gravel_hard:  { factor: 1.50, mult: 0.85, isCx: false },
+  gravel_rough: { factor: 1.75, mult: 0.74, isCx: false },
+  cx_dry:       { factor: 1.70, cxBase: 1.72, isCx: true },
+  cx_std:       { factor: 1.95, cxBase: 1.52, isCx: true },
+  cx_mud:       { factor: 2.35, cxBase: 1.32, isCx: true }
 };
 
 let state = structuredClone(DEFAULT_STATE);
@@ -891,21 +988,29 @@ function applyDemoPreset(key) {
     setWheelTire("a", "rear",  "cx-hutchinson-caracal-race-tan-40", "tlr_60", "none");
     setWheelTire("b", "front", "cx-schwalbe-gone-rs-pro-40", "tlr_60", "gravel_mid");
     setWheelTire("b", "rear",  "cx-schwalbe-gone-rs-pro-40", "tlr_60", "gravel_mid");
-    applyEnvPreset(78, 28, "auto", 1.50, false);
+    applyEnvPreset(78, 28, "auto", "gravel_hard", false);
+  } else if (key === "cx_race_15") {
+    selectorCategory = "CX";
+    setWheelTire("a", "front", "cx-challenge-grifo-pro-33", "tlr_40", "none");
+    setWheelTire("a", "rear",  "cx-challenge-grifo-pro-33", "tlr_40", "none");
+    setWheelTire("b", "front", "cx-vittoria-terreno-mix-33", "tlr_40", "cx_race");
+    setWheelTire("b", "rear",  "cx-vittoria-terreno-mix-33", "tlr_40", "cx_race");
+    applyEnvPreset(72, 22, "auto", "cx_std", false);
   }
   syncCategoryPills();
   renderAllSelectors(); renderDbTable(); updateAll();
 }
 
-function applyEnvPreset(weight, speed, pLevel, surface, triggerUpdate = true) {
+function applyEnvPreset(weight, speed, pLevel, surfaceKey, triggerUpdate = true) {
   state.env.weight = weight;
   state.env.speed = speed;
   state.env.pressureLevel = pLevel;
-  state.env.surfaceFactor = surface;
+  state.env.surfaceKey = surfaceKey;
   document.getElementById("env-weight").value = weight;
   document.getElementById("env-speed").value = speed;
   document.getElementById("env-pressure-level").value = pLevel;
-  document.getElementById("env-surface").value = surface.toFixed(2);
+  document.getElementById("env-surface").value = surfaceKey;
+  document.getElementById("custom-bar-wrap").style.display = (pLevel === "custom_bar") ? "block" : "none";
   syncEnvLabels();
   if (triggerUpdate) updateAll();
 }
@@ -966,7 +1071,8 @@ function renderWheelBlock(setupKey, pos) {
     const proTag = hasProData(t) ? "★Pro " : "";
     const label = activeBrand === "ALL" ? t.name : stripBrandPrefix(t.name, t.brand);
     const catTag = selectorCategory === "ALL" ? `[${t.category === "CX" ? "CX" : "Road"}] ` : "";
-    return `<option value="${t.id}" ${cfg.tireId === t.id ? "selected" : ""}>${proTag}${catTag}${label} (${t.baseType} / ${t.rrBase.toFixed(1)}W / ${t.weight}g)</option>`;
+    const rrLabel = t.isEstimatedRR ? `~${t.rrBase.toFixed(1)}W推定` : `${t.rrBase.toFixed(1)}W`;
+    return `<option value="${t.id}" ${cfg.tireId === t.id ? "selected" : ""}>${proTag}${catTag}${label} (${t.baseType} / ${rrLabel} / ${t.weight}g)</option>`;
   };
 
   const modelOptsHtml = modelList.map(fmtModelOpt).join("") +
@@ -1099,36 +1205,34 @@ function getBrrTestPressuresBar(tire) {
   }
 }
 
-// Calibrated Recommended Pressure Calculator (Silca / SRAM AXS modern wide-rim style)
+// Calibrated Recommended Pressure Calculator (Road, Gravel, and CX Race 1.2-1.8 bar)
 function calcRecommendedPressure(tire, pos, tube, insert, env) {
   const rim = env.rimWidth || 21;
-  const effWidth = Math.max(21.0, (tire.measWidth || tire.nomWidth) + (rim - 18.0) * 0.35);
-
-  let avgBar = 4.95 * Math.pow(env.weight / 75.0, 0.78) * Math.pow(28.0 / effWidth, 1.80);
+  const surf = SURFACE_CONFIG[env.surfaceKey] || SURFACE_CONFIG.road_good;
   const biasRatio = (pos === "front" ? env.frontBias : (100 - env.frontBias)) / 50.0;
-  let bar = avgBar * Math.pow(biasRatio, 0.35);
+  let effWidth, bar;
 
-  // Clincher requires ~7% higher pressure for pinch-flat margin
-  if (!tube.isTubeless && tire.baseType !== "TU") bar *= 1.07;
-
-  // Surface condition adjustment
-  const s = env.surfaceFactor;
-  if (s <= 1.05) bar *= 1.06;
-  else if (s <= 1.12) bar *= 1.03;
-  else if (s <= 1.18) bar *= 1.00;
-  else if (s <= 1.28) bar *= 0.96;
-  else if (s <= 1.42) bar *= 0.90;
-  else if (s <= 1.60) bar *= 0.85;
-  else bar *= 0.68;
-
-  // Insert allowance
-  if (tube.isTubeless) {
-    if (insert.id === "road_light") bar -= 0.15;
-    else if (insert.id === "gravel_mid") bar -= 0.20;
+  if (surf.isCx) {
+    // CX Race specific model (calibrated to 1.25 - 1.85 bar real-world CX racing)
+    effWidth = Math.max(28.0, (tire.measWidth || tire.nomWidth) + (rim - 21.0) * 0.35);
+    bar = surf.cxBase * Math.pow(env.weight / 75.0, 0.72) * Math.pow(33.0 / effWidth, 1.35);
+    bar *= Math.pow(biasRatio, 0.30);
+    if (tire.baseType === "TU") bar -= 0.08;
+    else if (!tube.isTubeless) bar += 0.15;
+    if (tube.isTubeless && insert.id !== "none") bar -= (insert.presDrop || 0.10);
+  } else {
+    // Road & Gravel model (Silca / SRAM AXS modern wide-rim style)
+    effWidth = Math.max(21.0, (tire.measWidth || tire.nomWidth) + (rim - 18.0) * 0.35);
+    const avgBar = 4.95 * Math.pow(env.weight / 75.0, 0.78) * Math.pow(28.0 / effWidth, 1.80);
+    bar = avgBar * Math.pow(biasRatio, 0.35);
+    if (!tube.isTubeless && tire.baseType !== "TU") bar *= 1.07;
+    bar *= surf.mult;
+    if (tube.isTubeless && insert.id !== "none") bar -= (insert.presDrop || 0.15);
   }
 
-  bar = Math.max(1.3, bar);
+  bar = Math.max(1.10, bar);
   const hooklessWarn = env.isHookless && bar > 5.0;
+  const narrowForRimWarn = (tire.measWidth || tire.nomWidth) < (rim * 1.15);
   const appliedBar = hooklessWarn ? 5.0 : bar;
 
   return {
@@ -1136,7 +1240,8 @@ function calcRecommendedPressure(tire, pos, tube, insert, env) {
     appliedBar,
     psi: Math.round(appliedBar * BAR_TO_PSI),
     effWidth,
-    hooklessWarn
+    hooklessWarn,
+    narrowForRimWarn
   };
 }
 
@@ -1148,9 +1253,9 @@ function getDrumRRAtBar(tire, targetBar) {
   if (hasAllPro) {
     const ptsRR = [tire.rrP1, tire.rrBase, tire.rrP3, tire.rrP4];
     if (targetBar <= ptsBar[0]) {
-      // Extrapolate gently below P1
+      // Extrapolate below P1 (e.g. CX 1.3 - 1.8 bar)
       const slope = (ptsRR[1] - ptsRR[0]) / (ptsBar[1] - ptsBar[0]);
-      return { rr: Math.max(4.0, ptsRR[0] + slope * (targetBar - ptsBar[0])), isProActual: true, isEstimatedP: false };
+      return { rr: Math.max(4.0, ptsRR[0] + slope * (targetBar - ptsBar[0])), isProActual: true, isEstimatedP: targetBar < ptsBar[0] - 0.1 };
     }
     if (targetBar >= ptsBar[3]) {
       const slope = (ptsRR[3] - ptsRR[2]) / (ptsBar[3] - ptsBar[2]);
@@ -1167,7 +1272,7 @@ function getDrumRRAtBar(tire, targetBar) {
   // Fallback continuous curve anchored at BRR P2 test pressure (ptsBar[1])
   const baseBar = ptsBar[1];
   const exponent = tire.category === "CX" ? 0.36 : 0.24;
-  const mult = Math.pow(baseBar / Math.max(1.2, targetBar), exponent);
+  const mult = Math.pow(baseBar / Math.max(1.05, targetBar), exponent);
   return { rr: tire.rrBase * mult, isProActual: false, isEstimatedP: Math.abs(targetBar - baseBar) > 0.2 };
 }
 
@@ -1177,6 +1282,10 @@ function getDrumRRForSetting(tire, env, recPres) {
 
   if (pLevel === "auto") {
     return { ...getDrumRRAtBar(tire, recPres.appliedBar), usedBar: recPres.appliedBar };
+  }
+  if (pLevel === "custom_bar") {
+    const b = env.customBar || 1.50;
+    return { ...getDrumRRAtBar(tire, b), usedBar: b };
   }
 
   const idx = { p1: 0, p2: 1, p3: 2, p4: 3 }[pLevel] ?? 1;
@@ -1200,19 +1309,23 @@ function calcWheel(cfg, pos, loadKg, speedKmh, env) {
   const insert = tube.isTubeless
     ? (INSERT_OPTIONS.find(i => i.id === cfg.insertId) || INSERT_OPTIONS[0])
     : INSERT_OPTIONS[0];
+  const surf = SURFACE_CONFIG[env.surfaceKey] || SURFACE_CONFIG.road_good;
 
   const recPres = calcRecommendedPressure(tire, pos, tube, insert, env);
   const pRes = getDrumRRForSetting(tire, env, recPres);
 
   // Determine pressure bracket for tube/insert delta
   const ptsBar = getBrrTestPressuresBar(tire);
-  const effPLevel = env.pressureLevel === "auto"
-    ? (recPres.appliedBar <= ptsBar[0] + 0.25 ? "p1" : recPres.appliedBar <= ptsBar[1] + 0.25 ? "p2" : recPres.appliedBar <= ptsBar[2] + 0.25 ? "p3" : "p4")
+  const activeBar = pRes.usedBar;
+  const effPLevel = (env.pressureLevel === "auto" || env.pressureLevel === "custom_bar")
+    ? (activeBar <= ptsBar[0] + 0.25 ? "p1" : activeBar <= ptsBar[1] + 0.25 ? "p2" : activeBar <= ptsBar[2] + 0.25 ? "p3" : "p4")
     : env.pressureLevel;
 
   let tubeDeltaW = 0;
   if (tire.category === "CX") {
-    const butylDelta = CX_BUTYL_DELTA_BY_P[effPLevel] || 3.9;
+    // At ultra-low CX pressures (<1.8 bar), butyl penalty scales slightly higher than XLow 2.1 bar
+    let butylDelta = CX_BUTYL_DELTA_BY_P[effPLevel] || 3.9;
+    if (activeBar < 1.8) butylDelta += (1.8 - activeBar) * 2.2;
     if (tire.baseType === "TLR") tubeDeltaW = butylDelta * tube.cxRatio;
     else if (tire.baseType === "TT") tubeDeltaW = -butylDelta * (1 - tube.cxRatio);
   } else {
@@ -1220,10 +1333,10 @@ function calcWheel(cfg, pos, loadKg, speedKmh, env) {
     else if (tire.baseType === "TT") tubeDeltaW = tube.roadDeltaTT;
   }
 
-  const insertDeltaW = (effPLevel === "p1") ? insert.deltaLowP : insert.deltaNormal;
+  const insertDeltaW = (activeBar <= 2.2 || effPLevel === "p1") ? insert.deltaLowP : insert.deltaNormal;
   const brrAdjustedW = Math.max(4.0, pRes.rr + tubeDeltaW + insertDeltaW);
   const crrBase = brrAdjustedW / (BRR_SPEED_MS * BRR_LOAD_N);
-  const crrReal = crrBase * env.surfaceFactor;
+  const crrReal = crrBase * surf.factor;
   const rrWatts = crrReal * (speedKmh / 3.6) * (loadKg * 9.80665);
   const totalWeightG = tire.weight + tube.weight + insert.weight;
 
@@ -1265,22 +1378,29 @@ function updateAll() {
       const w = res[pos];
       document.getElementById(`res-${key}-${pos}`).textContent = `${w.rrWatts.toFixed(2)} W`;
       const pb = document.getElementById(`pro-badge-${key}-${pos}`);
-      if (w.isProActual) pb.innerHTML = `<span class="badge badge-pro">Pro実測補間</span>`;
-      else if (w.isEstimatedP) pb.innerHTML = `<span class="badge badge-est">圧補正</span>`;
-      else pb.innerHTML = `<span class="badge ${w.tire.category==='CX'?'badge-cat-cx':'badge-cat-road'}">${w.tire.category==='CX'?'CX/Gravel':'Road'}</span>`;
+      let badges = [];
+      if (w.isProActual) badges.push(`<span class="badge badge-pro">Pro実測補間</span>`);
+      else if (w.isEstimatedP) badges.push(`<span class="badge badge-est">圧補正</span>`);
+      else badges.push(`<span class="badge ${w.tire.category==='CX'?'badge-cat-cx':'badge-cat-road'}">${w.tire.category==='CX'?'CX/Gravel':'Road'}</span>`);
+      if (w.tire.isEstimatedRR) badges.push(`<span class="badge badge-est">RR推定値</span>`);
+      pb.innerHTML = badges.join(" ");
 
       // Recommended Pressure Banner
       const presEl = document.getElementById(`pres-${key}-${pos}`);
-      presEl.classList.toggle("warn", w.recPres.hooklessWarn);
+      const hasWarn = w.recPres.hooklessWarn || w.recPres.narrowForRimWarn;
+      presEl.classList.toggle("warn", hasWarn);
       const calcNote = state.env.pressureLevel === "auto"
         ? `装着想定幅 ${w.recPres.effWidth.toFixed(1)}mm`
-        : `計算圧 ${w.usedBar.toFixed(1)} bar`;
-      const warnMsg = w.recPres.hooklessWarn
-        ? `⚠ フックレス上限5.0bar超過（算出${w.recPres.recBar.toFixed(2)}→5.0bar制限）`
-        : calcNote;
+        : `計算適用圧 ${w.usedBar.toFixed(2)} bar (${Math.round(w.usedBar * BAR_TO_PSI)} psi)`;
+      let warnMsg = calcNote;
+      if (w.recPres.narrowForRimWarn) {
+        warnMsg = `⚠ リム内幅(${state.env.rimWidth}mm)に対しタイヤ幅が細すぎます`;
+      } else if (w.recPres.hooklessWarn) {
+        warnMsg = `⚠ フックレス上限5.0bar超過（算出${w.recPres.recBar.toFixed(2)}→5.0bar制限）`;
+      }
       presEl.innerHTML = `
         <span class="pressure-main">推奨圧: ${w.recPres.appliedBar.toFixed(2)} bar (${w.recPres.psi} psi)</span>
-        <span style="font-size:0.76rem; color:${w.recPres.hooklessWarn ? 'var(--bad)' : 'var(--text-muted)'};">${warnMsg}</span>
+        <span style="font-size:0.76rem; color:${hasWarn ? 'var(--bad)' : 'var(--text-muted)'};">${warnMsg}</span>
       `;
 
       document.getElementById(`meta-${key}-${pos}`).innerHTML = `
@@ -1523,7 +1643,9 @@ function resetAll() {
   document.getElementById("env-rim-width").value = String(state.env.rimWidth);
   document.getElementById("env-hookless").checked = state.env.isHookless;
   document.getElementById("env-pressure-level").value = state.env.pressureLevel;
-  document.getElementById("env-surface").value = state.env.surfaceFactor.toFixed(2);
+  document.getElementById("env-custom-bar").value = state.env.customBar.toFixed(2);
+  document.getElementById("custom-bar-wrap").style.display = "none";
+  document.getElementById("env-surface").value = state.env.surfaceKey;
   syncEnvLabels(); renderAllSelectors(); renderDbTable(); updateAll();
 }
 
@@ -1531,6 +1653,8 @@ function syncEnvLabels() {
   document.getElementById("val-weight").textContent = `${state.env.weight} kg`;
   document.getElementById("val-speed").textContent = `${state.env.speed} km/h`;
   document.getElementById("val-front-bias").textContent = `${state.env.frontBias}% / ${100 - state.env.frontBias}%`;
+  const cb = state.env.customBar || 1.50;
+  document.getElementById("val-custom-bar").textContent = `${cb.toFixed(2)} bar (${Math.round(cb * BAR_TO_PSI)} psi)`;
 }
 
 function renderDbTable() {
@@ -1571,7 +1695,7 @@ function renderDbTable() {
       <td class="num">${t.nomWidth} / ${t.measWidth}</td>
       <td class="num">${t.weight}</td>
       <td class="num pro-only">${t.rrP1 != null ? t.rrP1.toFixed(1) : '<span style="color:#94a3b8;">--</span>'}</td>
-      <td class="num"><strong>${t.rrBase.toFixed(1)}</strong></td>
+      <td class="num"><strong>${t.isEstimatedRR ? '~' + t.rrBase.toFixed(1) : t.rrBase.toFixed(1)}</strong> ${t.isEstimatedRR ? '<span class="badge badge-est">推定</span>' : ''}</td>
       <td class="num pro-only">${t.rrP3 != null ? t.rrP3.toFixed(1) : '<span style="color:#94a3b8;">--</span>'}</td>
       <td class="num pro-only">${t.rrP4 != null ? t.rrP4.toFixed(1) : '<span style="color:#94a3b8;">--</span>'}</td>
       <td class="num">${t.wetGrip ?? "--"}</td>
@@ -1643,8 +1767,17 @@ document.getElementById("env-speed").addEventListener("input", e => { state.env.
 document.getElementById("env-front-bias").addEventListener("input", e => { state.env.frontBias = +e.target.value; syncEnvLabels(); updateAll(); });
 document.getElementById("env-rim-width").addEventListener("change", e => { state.env.rimWidth = +e.target.value; updateAll(); });
 document.getElementById("env-hookless").addEventListener("change", e => { state.env.isHookless = e.target.checked; updateAll(); });
-document.getElementById("env-pressure-level").addEventListener("change", e => { state.env.pressureLevel = e.target.value; updateAll(); });
-document.getElementById("env-surface").addEventListener("change", e => { state.env.surfaceFactor = +e.target.value; updateAll(); });
+document.getElementById("env-pressure-level").addEventListener("change", e => {
+  state.env.pressureLevel = e.target.value;
+  document.getElementById("custom-bar-wrap").style.display = (e.target.value === "custom_bar") ? "block" : "none";
+  updateAll();
+});
+document.getElementById("env-custom-bar").addEventListener("input", e => {
+  state.env.customBar = +e.target.value;
+  syncEnvLabels();
+  updateAll();
+});
+document.getElementById("env-surface").addEventListener("change", e => { state.env.surfaceKey = e.target.value; updateAll(); });
 
 document.getElementById("db-search").addEventListener("input", renderDbTable);
 document.getElementById("db-filter-cat").addEventListener("change", renderDbTable);
