@@ -24,6 +24,8 @@
       --accent-b-soft: #fff7ed;
       --good: #059669;
       --bad: #dc2626;
+      --warn-bg: #fef2f2;
+      --warn-border: #fecaca;
       --pro: #7c3aed;
       --pro-soft: #f5f3ff;
       --radius: 14px;
@@ -60,7 +62,7 @@
 
     .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    /* Touch-friendly Buttons (min 40-44px height for iPad/iPhone) */
+    /* Touch-friendly Buttons */
     button {
       cursor: pointer; border: 1px solid var(--border); background: var(--surface);
       color: var(--text); min-height: 40px; padding: 8px 14px; border-radius: 10px;
@@ -83,13 +85,9 @@
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
     }
 
-    /* Quick Bars (Category & Store Demo Presets) */
-    .quick-bars {
-      display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px;
-    }
-    .mode-bar {
-      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-    }
+    /* Quick Bars */
+    .quick-bars { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .mode-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .mode-pill {
       min-height: 38px; padding: 6px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
       border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
@@ -117,8 +115,12 @@
     .kpi.setup-b { border-top: 4px solid var(--accent-b); }
     .kpi.diff { border-top: 4px solid var(--text); }
     .kpi-label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
-    .kpi-value { font-size: 1.65rem; font-weight: 800; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 0.8rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .kpi-value { font-size: 1.62rem; font-weight: 800; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.79rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .kpi-pressure {
+      margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border);
+      font-size: 0.8rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums;
+    }
 
     .badge {
       display: inline-block; padding: 2px 8px; border-radius: 999px;
@@ -131,7 +133,7 @@
     .badge-cat-road { background: #e0f2fe; color: #0369a1; }
     .badge-cat-cx { background: #dcfce7; color: #15803d; }
 
-    /* Setup Columns (iPad Landscape: 2 cols, Portrait/Phone: 1 col) */
+    /* Setup Columns */
     .setups-grid {
       display: grid; grid-template-columns: repeat(2, 1fr);
       gap: 14px; margin-bottom: 14px;
@@ -155,16 +157,31 @@
       margin-bottom: 8px; font-weight: 700; font-size: 0.88rem; gap: 8px;
     }
 
-    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    /* Recommended Pressure Banner inside Wheel Block */
+    .pressure-pill-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 6px 12px; margin-top: 9px; padding: 8px 11px;
+      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 9px;
+      font-size: 0.82rem; font-variant-numeric: tabular-nums;
+    }
+    .pressure-pill-bar.warn {
+      background: var(--warn-bg); border-color: var(--warn-border); color: var(--bad);
+    }
+    .pressure-main { font-weight: 800; color: var(--text); }
+    .pressure-pill-bar.warn .pressure-main { color: var(--bad); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .form-grid.brand-model { grid-template-columns: 1fr 1.65fr; }
+    @media (max-width: 520px) { .form-grid.brand-model { grid-template-columns: 1fr; } }
     .form-grid.full { grid-template-columns: 1fr; }
     .form-grid.three { grid-template-columns: repeat(3, 1fr); }
 
     label.field {
       display: flex; flex-direction: column; gap: 4px;
-      font-size: 0.78rem; font-weight: 600; color: var(--text-muted);
+      font-size: 0.77rem; font-weight: 600; color: var(--text-muted);
     }
 
-    /* 16px font-size prevents iOS/iPadOS Safari auto-zoom on focus */
+    /* 16px prevents iOS/iPadOS Safari auto-zoom */
     select, input[type="number"], input[type="text"], textarea {
       width: 100%; min-height: 44px; padding: 8px 10px;
       border: 1px solid #cbd5e1; border-radius: 9px;
@@ -182,16 +199,14 @@
     .custom-box.active { display: block; }
 
     .tire-meta {
-      margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 12px;
-      font-size: 0.78rem; color: var(--text-muted); font-variant-numeric: tabular-nums;
+      margin-top: 7px; display: flex; flex-wrap: wrap; gap: 6px 12px;
+      font-size: 0.77rem; color: var(--text-muted); font-variant-numeric: tabular-nums;
     }
     .tire-meta strong { color: var(--text); }
 
     /* Environment Panel & Touch Sliders */
-    .env-presets {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
-    }
-    .env-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .env-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .env-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; }
     .slider-field { display: flex; flex-direction: column; gap: 6px; }
     .slider-top { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; }
     .slider-val { font-variant-numeric: tabular-nums; color: var(--accent-a); font-weight: 800; }
@@ -208,6 +223,14 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.28); cursor: pointer;
     }
 
+    .check-row {
+      display: flex; align-items: center; gap: 8px; margin-top: 6px;
+      font-size: 0.82rem; font-weight: 600; color: var(--text); cursor: pointer;
+    }
+    .check-row input[type="checkbox"] {
+      width: 20px; height: 20px; min-height: 20px; accent-color: var(--text); cursor: pointer;
+    }
+
     /* Charts */
     .charts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 14px; }
     @media (max-width: 820px) { .charts-grid { grid-template-columns: 1fr; } }
@@ -215,8 +238,8 @@
 
     /* Table */
     .table-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
-    .table-controls input[type="text"] { max-width: 260px; }
-    .table-controls select { max-width: 180px; }
+    .table-controls input[type="text"] { max-width: 240px; }
+    .table-controls select { max-width: 170px; }
 
     .table-scroll {
       overflow-x: auto; -webkit-overflow-scrolling: touch;
@@ -263,8 +286,8 @@
         <span class="badge badge-cat-cx">CX / Gravel</span>
         <span class="badge badge-pro pro-only">PERSONAL PRO MODE</span>
       </h1>
-      <p class="store-only">iPad店頭接客対応｜BRR公開実測110本ベース・タイヤ＆チューブ比較シミュレーター</p>
-      <p class="pro-only">個人PROモード｜BRR Pro 4段階空気圧実測値のローカル取込＆JSON端末間同期に対応</p>
+      <p class="store-only">iPad店頭接客対応｜ブランド選択＆適正空気圧（bar/psi）自動計算付きタイヤ比較シミュレーター</p>
+      <p class="pro-only">個人PROモード｜BRR Pro 4段階空気圧実測値のローカル取込＆適正空気圧連動シミュレーション</p>
     </div>
     <div class="header-actions">
       <button class="pro-btn pro-only" onclick="openBrrImportModal()">BRR表をコピペ取込 (Pro)</button>
@@ -301,11 +324,13 @@
       <div class="kpi-label"><span class="badge badge-a">Setup A</span> 合計転がり抵抗</div>
       <div class="kpi-value" id="kpi-a-rr">-- W</div>
       <div class="kpi-sub" id="kpi-a-sub">F: -- W / R: -- W | 足回り: -- g</div>
+      <div class="kpi-pressure" id="kpi-a-pres">推奨圧 F: -- / R: -- bar</div>
     </div>
     <div class="kpi setup-b">
       <div class="kpi-label"><span class="badge badge-b">Setup B</span> 合計転がり抵抗</div>
       <div class="kpi-value" id="kpi-b-rr">-- W</div>
       <div class="kpi-sub" id="kpi-b-sub">F: -- W / R: -- W | 足回り: -- g</div>
+      <div class="kpi-pressure" id="kpi-b-pres">推奨圧 F: -- / R: -- bar</div>
     </div>
     <div class="kpi diff">
       <div class="kpi-label">Setup A vs B 転がり抵抗差</div>
@@ -346,23 +371,23 @@
     </div>
   </section>
 
-  <!-- Common Environment Controls -->
+  <!-- Common Environment & Rim Controls -->
   <section class="card">
     <div class="card-title">
-      <span>走行環境・空気圧・路面条件</span>
-      <span class="badge badge-est store-only">公開基準値＋傾向補正</span>
-      <span class="badge badge-pro pro-only">Pro取込済みは選択空気圧の実測値を自動参照</span>
+      <span>走行環境・リム内幅・空気圧設定</span>
+      <span class="badge badge-est store-only">推奨適正圧（bar/psi）を自動計算</span>
+      <span class="badge badge-pro pro-only">Pro取込済みは推奨圧に応じた実測補間で計算</span>
     </div>
     <div class="env-presets">
-      <button class="preset-chip" onclick="applyEnvPreset(75, 30, 'p2', 1.25)">ロングライド（30km/h・公道）</button>
-      <button class="preset-chip" onclick="applyEnvPreset(75, 35, 'p2', 1.15)">ファストラン（35km/h・良路）</button>
-      <button class="preset-chip" onclick="applyEnvPreset(72, 42, 'p2', 1.15)">レース巡航（42km/h・良路）</button>
-      <button class="preset-chip" onclick="applyEnvPreset(78, 25, 'p1', 1.50)">グラベル / CX（25km/h・ダート）</button>
+      <button class="preset-chip" onclick="applyEnvPreset(75, 30, 'auto', 1.25)">ロングライド（30km/h・公道）</button>
+      <button class="preset-chip" onclick="applyEnvPreset(75, 35, 'auto', 1.15)">ファストラン（35km/h・良路）</button>
+      <button class="preset-chip" onclick="applyEnvPreset(72, 42, 'auto', 1.15)">レース巡航（42km/h・良路）</button>
+      <button class="preset-chip" onclick="applyEnvPreset(78, 25, 'auto', 1.50)">グラベル / CX（25km/h・ダート）</button>
     </div>
     <div class="env-grid">
       <div class="slider-field">
         <div class="slider-top"><span>システム総重量（人＋車＋装備）</span><span class="slider-val" id="val-weight">75 kg</span></div>
-        <input type="range" id="env-weight" min="55" max="115" step="0.5" value="75" />
+        <input type="range" id="env-weight" min="50" max="115" step="0.5" value="75" />
       </div>
       <div class="slider-field">
         <div class="slider-top"><span>巡航速度</span><span class="slider-val" id="val-speed">35 km/h</span></div>
@@ -373,16 +398,32 @@
         <input type="range" id="env-front-bias" min="35" max="55" step="1" value="45" />
       </div>
       <label class="field">
-        <span>空気圧レベル</span>
+        <span>ホイール リム内幅 (mm)</span>
+        <select id="env-rim-width">
+          <option value="17">17 mm（旧来ロード標準）</option>
+          <option value="19">19 mm（標準ロード）</option>
+          <option value="21" selected>21 mm（現行ロード標準）</option>
+          <option value="23">23 mm（ワイドロード / グラベル）</option>
+          <option value="23.5">23.5 mm（ENVE 4.5 PRO 等）</option>
+          <option value="25">25 mm（ワイドフックレス / グラベル）</option>
+        </select>
+        <label class="check-row">
+          <input type="checkbox" id="env-hookless" />
+          <span>フックレスリム（上限 5.0 bar / 72.5 psi チェック）</span>
+        </label>
+      </label>
+      <label class="field">
+        <span>空気圧の適用モード</span>
         <select id="env-pressure-level">
-          <option value="p1">低圧寄り（Road: Med / CX: XLow）</option>
-          <option value="p2" selected>標準実戦圧（Road: High / CX: Low）</option>
-          <option value="p3">やや高圧（Road: Extra High / CX: Med）</option>
-          <option value="p4">高圧寄り（Road: Ultra High / CX: High）</option>
+          <option value="auto" selected>★ 推奨適正圧に自動連動（おすすめ）</option>
+          <option value="p1">手動：低圧寄り（Road: Med / CX: XLow）</option>
+          <option value="p2">手動：BRR基準圧（Road: High / CX: Low）</option>
+          <option value="p3">手動：やや高圧（Road: Extra / CX: Med）</option>
+          <option value="p4">手動：高圧寄り（Road: Ultra / CX: High）</option>
         </select>
       </label>
       <label class="field">
-        <span>路面コンディション（目安）</span>
+        <span>路面コンディション（圧＆抵抗に反映）</span>
         <select id="env-surface">
           <option value="1.00">スチールドラム基準（×1.00）</option>
           <option value="1.10">極上サーキット舗装（×1.10）</option>
@@ -421,6 +462,9 @@
         <option value="ROAD">Road のみ</option>
         <option value="CX">CX / Gravel のみ</option>
       </select>
+      <select id="db-filter-brand">
+        <option value="ALL">全ブランド</option>
+      </select>
       <select id="db-filter-type">
         <option value="ALL">すべての方式</option>
         <option value="TLR">TLR</option>
@@ -441,6 +485,7 @@
         <thead>
           <tr>
             <th data-sort="category">種別</th>
+            <th data-sort="brand">ブランド</th>
             <th data-sort="name">銘柄</th>
             <th data-sort="year" class="num">年式</th>
             <th data-sort="baseType">方式</th>
@@ -458,11 +503,12 @@
       </table>
     </div>
     <div class="note-box">
-      <strong>データ基準と前提：</strong>
+      <strong>適正空気圧＆転がり抵抗の計算前提：</strong>
       <ul>
-        <li><strong>基準RR：</strong>Bicycle Rolling Resistance 無料公開値（単体・28.8 km/h・荷重42.5 kg。Road=High圧 / CX・Gravel=Low圧）をベースにしています。</li>
-        <li><strong>チューブ・インサート補正：</strong>BRR公開特集の実測傾向に基づき、チューブ方式（TLR/ラテックス/TPU/ブチル）およびインサート有無の差分を反映しています。</li>
-        <li class="pro-only"><strong>PROモード仕様：</strong>取り込んだPro実測データ（P1〜P4）は本端末のブラウザ（localStorage）にのみ保存されます。PCで取り込んだデータを「JSON書出」→ iPhone側で「JSON読込」すると同期できます。</li>
+        <li><strong>推奨適正空気圧（bar / psi）：</strong>システム総重量・前後配分・装着想定幅（BRR実測幅＋リム内幅補正）・TLR/クリンチャー・インサート有無・路面条件から算出（Silca / SRAM AXS 系の現代ワイドタイヤ基準に整合）。実走では±0.1〜0.2 barで微調整し、必ずタイヤ・リムの最大許容圧を守ってください。</li>
+        <li><strong>推奨圧自動連動モード：</strong>算出した推奨圧とBRRテスト圧の差から転がり抵抗を自動補正します（Pro取込済みタイヤは4点実測値から線形補間）。</li>
+        <li><strong>基準RR：</strong>BRR公開値（単体・28.8 km/h・42.5 kg。Road=High圧 / CX・Gravel=Low圧）ベース。</li>
+        <li class="pro-only"><strong>PROモード：</strong>取り込んだPro実測データは本端末のブラウザ（localStorage）にのみ保存されます。</li>
       </ul>
     </div>
   </section>
@@ -502,7 +548,7 @@
   <h3 style="margin:0 0 10px;">独自タイヤを1本追加（ローカル保存）</h3>
   <div class="form-grid">
     <label class="field" style="grid-column: span 2;">
-      <span>銘柄名</span>
+      <span>銘柄名（先頭にブランド名を入れてください）</span>
       <input type="text" id="new-name" placeholder="例: Panaracer GravelKing X1 R TLR 40" />
     </label>
     <label class="field">
@@ -566,6 +612,23 @@ if (IS_PRO_MODE) {
   document.title = "Tire Rolling Resistance Simulator";
 }
 
+// === Brand Extraction Helper ===
+const MULTI_WORD_BRANDS = ["Rene Herse"];
+function extractBrand(name) {
+  const s = (name || "").trim();
+  for (const b of MULTI_WORD_BRANDS) {
+    if (s.toLowerCase().startsWith(b.toLowerCase())) return b;
+  }
+  const first = s.split(/\s+/)[0] || "Other";
+  if (first.toLowerCase() === "enve") return "ENVE";
+  if (first.toLowerCase() === "cadex") return "CADEX";
+  return first;
+}
+function stripBrandPrefix(name, brand) {
+  const re = new RegExp("^" + brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s+", "i");
+  return (name || "").replace(re, "").trim() || name;
+}
+
 // === 1. Built-in BRR Public Measured Dataset (Road 50 + CX/Gravel 60 = 110 tires) ===
 const BUILTIN_TIRES = [
   // --- ROAD (50) ---
@@ -579,7 +642,7 @@ const BUILTIN_TIRES = [
   { id: "road-pzero-slr-30", category: "ROAD", name: "Pirelli P Zero Race TLR SL-R 30", year: 2026, baseType: "TLR", nomWidth: 30, measWidth: 30, weight: 289, rrBase: 8.5, wetGrip: 75, puncture: 37 },
   { id: "road-gp5000-tt-tr-30", category: "ROAD", name: "Continental Grand Prix 5000 TT TR 30", year: 2026, baseType: "TLR", nomWidth: 30, measWidth: 31, weight: 275, rrBase: 8.5, wetGrip: 73, puncture: 33 },
   { id: "road-schwalbe-pro-one-tt-25", category: "ROAD", name: "Schwalbe Pro One TT TLE Addix 25", year: 2020, baseType: "TLR", nomWidth: 25, measWidth: 27, weight: 222, rrBase: 9.0, wetGrip: 55, puncture: 24 },
-  { id: "road-enve-ses-raceday-29", category: "ROAD", name: "Enve SES Raceday 29", year: 2024, baseType: "TLR", nomWidth: 29, measWidth: 30, weight: 214, rrBase: 9.3, wetGrip: 80, puncture: 37 },
+  { id: "road-enve-ses-raceday-29", category: "ROAD", name: "ENVE SES Raceday 29", year: 2024, baseType: "TLR", nomWidth: 29, measWidth: 30, weight: 214, rrBase: 9.3, wetGrip: 80, puncture: 37 },
   { id: "road-spz-cotton-tlr-28", category: "ROAD", name: "Specialized Cotton TLR 28", year: 2026, baseType: "TLR", nomWidth: 28, measWidth: 27, weight: 262, rrBase: 9.3, wetGrip: 81, puncture: 49 },
   { id: "road-gp5000-str-32", category: "ROAD", name: "Continental Grand Prix 5000 S TR 32", year: 2026, baseType: "TLR", nomWidth: 32, measWidth: 31, weight: 325, rrBase: 9.3, wetGrip: 69, puncture: 37 },
   { id: "road-tufo-comtura-prima-tt-28", category: "ROAD", name: "Tufo Comtura Prima TT 28", year: 2026, baseType: "TLR", nomWidth: 28, measWidth: 29, weight: 218, rrBase: 9.3, wetGrip: 82, puncture: 41 },
@@ -597,13 +660,13 @@ const BUILTIN_TIRES = [
   { id: "road-conti-aero111-26", category: "ROAD", name: "Continental Aero 111 26", year: 2024, baseType: "TLR", nomWidth: 26, measWidth: 25, weight: 249, rrBase: 10.5, wetGrip: 81, puncture: 47 },
   { id: "road-challenge-crit-rs-30", category: "ROAD", name: "Challenge Criterium RS (white) 30", year: 2025, baseType: "TLR", nomWidth: 30, measWidth: 29, weight: 282, rrBase: 10.5, wetGrip: 60, puncture: 54 },
   { id: "road-michelin-power-tt-25", category: "ROAD", name: "Michelin Power Time Trial 25", year: 2020, baseType: "TT", nomWidth: 25, measWidth: 27, weight: 206, rrBase: 10.6, wetGrip: 67, puncture: 35 },
-  { id: "road-cadex-aero-cotton-28", category: "ROAD", name: "Cadex Aero Cotton 28", year: 2026, baseType: "TLR", nomWidth: 28, measWidth: 27, weight: 292, rrBase: 10.6, wetGrip: 75, puncture: 46 },
+  { id: "road-cadex-aero-cotton-28", category: "ROAD", name: "CADEX Aero Cotton 28", year: 2026, baseType: "TLR", nomWidth: 28, measWidth: 27, weight: 292, rrBase: 10.6, wetGrip: 75, puncture: 46 },
   { id: "road-michelin-power-cup-tlr-25", category: "ROAD", name: "Michelin Power Cup TLR 25", year: 2022, baseType: "TLR", nomWidth: 25, measWidth: 28, weight: 259, rrBase: 10.8, wetGrip: 71, puncture: 42 },
   { id: "road-corsa-pro-tlr-28", category: "ROAD", name: "Vittoria Corsa Pro TLR 28", year: 2023, baseType: "TLR", nomWidth: 28, measWidth: 28, weight: 273, rrBase: 11.1, wetGrip: 74, puncture: 46 },
   { id: "road-bontrager-aeolus-rsl-28", category: "ROAD", name: "Bontrager Aeolus RSL TLR 28", year: 2024, baseType: "TLR", nomWidth: 28, measWidth: 28, weight: 314, rrBase: 11.2, wetGrip: 77, puncture: 51 },
   { id: "road-corsa-pro-tlr-26", category: "ROAD", name: "Vittoria Corsa Pro TLR 26", year: 2023, baseType: "TLR", nomWidth: 26, measWidth: 26, weight: 257, rrBase: 11.4, wetGrip: 74, puncture: 43 },
   { id: "road-hutchinson-blackbird-race-28", category: "ROAD", name: "Hutchinson Blackbird Race TLR 28", year: 2025, baseType: "TLR", nomWidth: 28, measWidth: 28, weight: 248, rrBase: 11.4, wetGrip: 82, puncture: 44 },
-  { id: "road-cadex-aero-28", category: "ROAD", name: "Cadex Aero Tire 28", year: 2026, baseType: "TLR", nomWidth: 28, measWidth: 26, weight: 214, rrBase: 11.4, wetGrip: 77, puncture: 42 },
+  { id: "road-cadex-aero-28", category: "ROAD", name: "CADEX Aero Tire 28", year: 2026, baseType: "TLR", nomWidth: 28, measWidth: 26, weight: 214, rrBase: 11.4, wetGrip: 77, puncture: 42 },
   { id: "road-michelin-pro5-tlr-32", category: "ROAD", name: "Michelin Pro 5 TLR 32", year: 2026, baseType: "TLR", nomWidth: 32, measWidth: 31, weight: 350, rrBase: 11.5, wetGrip: 78, puncture: 44 },
   { id: "road-silca-protocol-rcr-29", category: "ROAD", name: "Silca Protocol RCR 29", year: 2026, baseType: "TLR", nomWidth: 29, measWidth: 28, weight: 290, rrBase: 11.5, wetGrip: 83, puncture: 44 },
   { id: "road-spz-rapidair-t2t5-26", category: "ROAD", name: "Specialized S-Works Turbo RapidAir 2Bliss Ready T2/T5 26", year: 2022, baseType: "TLR", nomWidth: 26, measWidth: 26, weight: 223, rrBase: 11.7, wetGrip: 73, puncture: 44 },
@@ -690,16 +753,19 @@ function normalizeName(s) { return (s || "").toLowerCase().replace(/[^a-z0-9]+/g
 
 function loadMergedTires() {
   const map = new Map();
-  for (const t of BUILTIN_TIRES) map.set(t.category + "::" + normalizeName(t.name), { ...t });
+  for (const t of BUILTIN_TIRES) {
+    map.set(t.category + "::" + normalizeName(t.name), { ...t, brand: t.brand || extractBrand(t.name) });
+  }
   if (IS_PRO_MODE) {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
       for (const s of saved) {
         const key = s.category + "::" + normalizeName(s.name);
+        const brand = s.brand || extractBrand(s.name);
         if (map.has(key)) {
           const prev = map.get(key);
-          map.set(key, { ...prev, ...s, id: prev.id, rrP1: s.rrP1 ?? prev.rrP1, rrBase: s.rrBase ?? prev.rrBase, rrP3: s.rrP3 ?? prev.rrP3, rrP4: s.rrP4 ?? prev.rrP4 });
-        } else { map.set(key, { ...s }); }
+          map.set(key, { ...prev, ...s, brand, id: prev.id, rrP1: s.rrP1 ?? prev.rrP1, rrBase: s.rrBase ?? prev.rrBase, rrP3: s.rrP3 ?? prev.rrP3, rrP4: s.rrP4 ?? prev.rrP4 });
+        } else { map.set(key, { ...s, brand }); }
       }
     } catch {}
   }
@@ -734,14 +800,14 @@ const INSERT_OPTIONS = [
 
 const DEFAULT_STATE = {
   a: {
-    front: { tireId: "road-pzero-slr-28", tubeId: "tlr_40", insertId: "none", custom: { category: "ROAD", width: 28, rr: 10.0, weight: 270, baseType: "TLR", wetGrip: 75, puncture: 40 } },
-    rear:  { tireId: "road-pzero-rs-28",  tubeId: "tlr_40", insertId: "none", custom: { category: "ROAD", width: 28, rr: 10.5, weight: 290, baseType: "TLR", wetGrip: 75, puncture: 40 } }
+    front: { brand: "Pirelli", tireId: "road-pzero-slr-28", tubeId: "tlr_40", insertId: "none", custom: { category: "ROAD", width: 28, rr: 10.0, weight: 270, baseType: "TLR", wetGrip: 75, puncture: 40 } },
+    rear:  { brand: "Pirelli", tireId: "road-pzero-rs-28",  tubeId: "tlr_40", insertId: "none", custom: { category: "ROAD", width: 28, rr: 10.5, weight: 290, baseType: "TLR", wetGrip: 75, puncture: 40 } }
   },
   b: {
-    front: { tireId: "road-gp5000-str-28", tubeId: "tlr_40", insertId: "road_light", custom: { category: "ROAD", width: 28, rr: 10.0, weight: 270, baseType: "TLR", wetGrip: 75, puncture: 40 } },
-    rear:  { tireId: "road-gp5000-str-28", tubeId: "tlr_40", insertId: "road_light", custom: { category: "ROAD", width: 28, rr: 10.0, weight: 270, baseType: "TLR", wetGrip: 75, puncture: 40 } }
+    front: { brand: "Continental", tireId: "road-gp5000-str-28", tubeId: "tlr_40", insertId: "road_light", custom: { category: "ROAD", width: 28, rr: 10.0, weight: 270, baseType: "TLR", wetGrip: 75, puncture: 40 } },
+    rear:  { brand: "Continental", tireId: "road-gp5000-str-28", tubeId: "tlr_40", insertId: "road_light", custom: { category: "ROAD", width: 28, rr: 10.0, weight: 270, baseType: "TLR", wetGrip: 75, puncture: 40 } }
   },
-  env: { weight: 75, speed: 35, frontBias: 45, pressureLevel: "p2", surfaceFactor: 1.15 }
+  env: { weight: 75, speed: 35, frontBias: 45, rimWidth: 21, isHookless: false, pressureLevel: "auto", surfaceFactor: 1.15 }
 };
 
 let state = structuredClone(DEFAULT_STATE);
@@ -751,6 +817,23 @@ let dbSort = { key: "rrBase", asc: true };
 let pendingImportTires = [];
 
 function hasProData(t) { return IS_PRO_MODE && t && (t.rrP1 != null || t.rrP3 != null || t.rrP4 != null); }
+
+function getFilteredTiresByCategory() {
+  if (selectorCategory === "ALL") return allTires;
+  return allTires.filter(t => t.category === selectorCategory);
+}
+
+function getAvailableBrands(tiresList) {
+  return Array.from(new Set(tiresList.map(t => t.brand))).sort((a, b) => a.localeCompare(b));
+}
+
+function populateDbBrandFilter() {
+  const sel = document.getElementById("db-filter-brand");
+  const cur = sel.value;
+  const brands = getAvailableBrands(allTires);
+  sel.innerHTML = `<option value="ALL">全ブランド (${brands.length})</option>` +
+    brands.map(b => `<option value="${b}" ${cur === b ? "selected" : ""}>${b}</option>`).join("");
+}
 
 function updateStatusPill() {
   const el = document.getElementById("status-pill");
@@ -764,54 +847,51 @@ function updateStatusPill() {
   }
 }
 
-// === Quick Demo Presets (Great for iPad Store Demos) ===
+// === Quick Demo Presets ===
+function setWheelTire(setupKey, pos, tireId, tubeId, insertId) {
+  const t = allTires.find(x => x.id === tireId);
+  state[setupKey][pos].tireId = tireId;
+  state[setupKey][pos].brand = t ? t.brand : "ALL";
+  if (tubeId) state[setupKey][pos].tubeId = tubeId;
+  if (insertId) state[setupKey][pos].insertId = insertId;
+}
+
 function applyDemoPreset(key) {
   if (key === "butyl_vs_tpu") {
     selectorCategory = "ROAD";
-    state.a.front.tireId = state.a.rear.tireId = "road-gp5000-tt-30";
-    state.a.front.tubeId = state.a.rear.tubeId = "butyl_std";
-    state.a.front.insertId = state.a.rear.insertId = "none";
-    state.b.front.tireId = state.b.rear.tireId = "road-gp5000-tt-30";
-    state.b.front.tubeId = state.b.rear.tubeId = "tpu_light";
-    state.b.front.insertId = state.b.rear.insertId = "none";
-    applyEnvPreset(75, 35, "p2", 1.15, false);
+    setWheelTire("a", "front", "road-gp5000-tt-30", "butyl_std", "none");
+    setWheelTire("a", "rear",  "road-gp5000-tt-30", "butyl_std", "none");
+    setWheelTire("b", "front", "road-gp5000-tt-30", "tpu_light", "none");
+    setWheelTire("b", "rear",  "road-gp5000-tt-30", "tpu_light", "none");
+    applyEnvPreset(75, 35, "auto", 1.15, false);
   } else if (key === "clincher_vs_tlr") {
     selectorCategory = "ROAD";
-    state.a.front.tireId = state.a.rear.tireId = "road-gp5000-tt-30";
-    state.a.front.tubeId = state.a.rear.tubeId = "butyl_std";
-    state.a.front.insertId = state.a.rear.insertId = "none";
-    state.b.front.tireId = state.b.rear.tireId = "road-gp5000-str-30";
-    state.b.front.tubeId = state.b.rear.tubeId = "tlr_40";
-    state.b.front.insertId = state.b.rear.insertId = "none";
-    applyEnvPreset(75, 35, "p2", 1.15, false);
+    setWheelTire("a", "front", "road-gp5000-tt-30", "butyl_std", "none");
+    setWheelTire("a", "rear",  "road-gp5000-tt-30", "butyl_std", "none");
+    setWheelTire("b", "front", "road-gp5000-str-30", "tlr_40", "none");
+    setWheelTire("b", "rear",  "road-gp5000-str-30", "tlr_40", "none");
+    applyEnvPreset(75, 35, "auto", 1.15, false);
   } else if (key === "slr_vs_gp5000") {
     selectorCategory = "ROAD";
-    state.a.front.tireId = "road-pzero-slr-28";
-    state.a.rear.tireId = "road-pzero-rs-28";
-    state.a.front.tubeId = state.a.rear.tubeId = "tlr_40";
-    state.a.front.insertId = state.a.rear.insertId = "none";
-    state.b.front.tireId = state.b.rear.tireId = "road-gp5000-str-28";
-    state.b.front.tubeId = state.b.rear.tubeId = "tlr_40";
-    state.b.front.insertId = state.b.rear.insertId = "none";
-    applyEnvPreset(72, 42, "p2", 1.15, false);
+    setWheelTire("a", "front", "road-pzero-slr-28", "tlr_40", "none");
+    setWheelTire("a", "rear",  "road-pzero-rs-28",  "tlr_40", "none");
+    setWheelTire("b", "front", "road-gp5000-str-28", "tlr_40", "none");
+    setWheelTire("b", "rear",  "road-gp5000-str-28", "tlr_40", "none");
+    applyEnvPreset(72, 42, "auto", 1.15, false);
   } else if (key === "tlr_insert") {
     selectorCategory = "ROAD";
-    state.a.front.tireId = state.a.rear.tireId = "road-gp5000-str-28";
-    state.a.front.tubeId = state.a.rear.tubeId = "tlr_40";
-    state.a.front.insertId = state.a.rear.insertId = "none";
-    state.b.front.tireId = state.b.rear.tireId = "road-gp5000-str-28";
-    state.b.front.tubeId = state.b.rear.tubeId = "tlr_40";
-    state.b.front.insertId = state.b.rear.insertId = "road_light";
-    applyEnvPreset(75, 38, "p2", 1.15, false);
+    setWheelTire("a", "front", "road-gp5000-str-28", "tlr_40", "none");
+    setWheelTire("a", "rear",  "road-gp5000-str-28", "tlr_40", "none");
+    setWheelTire("b", "front", "road-gp5000-str-28", "tlr_40", "road_light");
+    setWheelTire("b", "rear",  "road-gp5000-str-28", "tlr_40", "road_light");
+    applyEnvPreset(75, 38, "auto", 1.15, false);
   } else if (key === "gravel_40") {
     selectorCategory = "CX";
-    state.a.front.tireId = state.a.rear.tireId = "cx-hutchinson-caracal-race-tan-40";
-    state.a.front.tubeId = state.a.rear.tubeId = "tlr_60";
-    state.a.front.insertId = state.a.rear.insertId = "none";
-    state.b.front.tireId = state.b.rear.tireId = "cx-schwalbe-gone-rs-pro-40";
-    state.b.front.tubeId = state.b.rear.tubeId = "tlr_60";
-    state.b.front.insertId = state.b.rear.insertId = "gravel_mid";
-    applyEnvPreset(78, 28, "p2", 1.50, false);
+    setWheelTire("a", "front", "cx-hutchinson-caracal-race-tan-40", "tlr_60", "none");
+    setWheelTire("a", "rear",  "cx-hutchinson-caracal-race-tan-40", "tlr_60", "none");
+    setWheelTire("b", "front", "cx-schwalbe-gone-rs-pro-40", "tlr_60", "gravel_mid");
+    setWheelTire("b", "rear",  "cx-schwalbe-gone-rs-pro-40", "tlr_60", "gravel_mid");
+    applyEnvPreset(78, 28, "auto", 1.50, false);
   }
   syncCategoryPills();
   renderAllSelectors(); renderDbTable(); updateAll();
@@ -840,40 +920,57 @@ function syncCategoryPills() {
 function setSelectorCategory(cat) {
   selectorCategory = cat;
   syncCategoryPills();
-  if (cat === "CX" && state.a.front.tireId.startsWith("road-")) {
-    applyDemoPreset("gravel_40");
-    return;
-  } else if (cat === "ROAD" && state.a.front.tireId.startsWith("cx-")) {
-    applyDemoPreset("slr_vs_gp5000");
-    return;
-  }
+  if (cat === "CX" && state.a.front.tireId.startsWith("road-")) { applyDemoPreset("gravel_40"); return; }
+  if (cat === "ROAD" && state.a.front.tireId.startsWith("cx-")) { applyDemoPreset("slr_vs_gp5000"); return; }
   renderAllSelectors(); renderDbTable(); updateAll();
 }
 
+// === 2. Wheel Block UI (Brand -> Model 2-Step Selection) ===
 function renderWheelBlock(setupKey, pos) {
   const el = document.getElementById(`setup-${setupKey}-${pos}`);
   const cfg = state[setupKey][pos];
   const posLabel = pos === "front" ? "フロント (Front)" : "リア (Rear)";
 
-  const roadTires = allTires.filter(t => t.category === "ROAD").sort((a,b) => a.rrBase - b.rrBase);
-  const cxTires = allTires.filter(t => t.category === "CX").sort((a,b) => a.rrBase - b.rrBase);
+  const catTires = getFilteredTiresByCategory();
+  const brands = getAvailableBrands(catTires);
+  const isCustom = cfg.tireId === "__CUSTOM__" || cfg.brand === "__CUSTOM__";
 
-  const fmtOpt = t => {
+  // Ensure current brand is valid in list
+  let activeBrand = cfg.brand || "ALL";
+  if (!isCustom && activeBrand !== "ALL" && !brands.includes(activeBrand)) {
+    // Keep brand if currently selected tire exists in allTires
+    const curTire = allTires.find(t => t.id === cfg.tireId);
+    activeBrand = curTire ? curTire.brand : "ALL";
+  }
+
+  const brandOptsHtml =
+    `<option value="ALL" ${!isCustom && activeBrand === "ALL" ? "selected" : ""}>すべてのブランド (${catTires.length})</option>` +
+    brands.map(b => {
+      const cnt = catTires.filter(t => t.brand === b).length;
+      return `<option value="${b}" ${!isCustom && activeBrand === b ? "selected" : ""}>${b} (${cnt})</option>`;
+    }).join("") +
+    `<option value="__CUSTOM__" ${isCustom ? "selected" : ""}>★ カスタム手入力</option>`;
+
+  // Filter models by selected brand
+  let modelList = activeBrand === "ALL"
+    ? [...catTires]
+    : catTires.filter(t => t.brand === activeBrand);
+  // If current tire isn't in modelList (e.g. category filter switched), include it so selection isn't lost
+  if (!isCustom && !modelList.some(t => t.id === cfg.tireId)) {
+    const cur = allTires.find(t => t.id === cfg.tireId);
+    if (cur && (activeBrand === "ALL" || cur.brand === activeBrand)) modelList.unshift(cur);
+  }
+  modelList.sort((a, b) => a.rrBase - b.rrBase);
+
+  const fmtModelOpt = t => {
     const proTag = hasProData(t) ? "★Pro " : "";
-    return `<option value="${t.id}" ${cfg.tireId === t.id ? "selected" : ""}>${proTag}${t.name} [${t.baseType} / ${t.rrBase.toFixed(1)}W / ${t.weight}g]</option>`;
+    const label = activeBrand === "ALL" ? t.name : stripBrandPrefix(t.name, t.brand);
+    const catTag = selectorCategory === "ALL" ? `[${t.category === "CX" ? "CX" : "Road"}] ` : "";
+    return `<option value="${t.id}" ${cfg.tireId === t.id ? "selected" : ""}>${proTag}${catTag}${label} (${t.baseType} / ${t.rrBase.toFixed(1)}W / ${t.weight}g)</option>`;
   };
 
-  let tireOptsHtml = "";
-  if (selectorCategory === "ALL" || selectorCategory === "ROAD") {
-    tireOptsHtml += `<optgroup label="Road Bike Tires (${roadTires.length})">${roadTires.map(fmtOpt).join("")}</optgroup>`;
-  }
-  if (selectorCategory === "ALL" || selectorCategory === "CX") {
-    tireOptsHtml += `<optgroup label="CX / Gravel Tires (${cxTires.length})">${cxTires.map(fmtOpt).join("")}</optgroup>`;
-  }
-  if (cfg.tireId !== "__CUSTOM__" && !tireOptsHtml.includes(`value="${cfg.tireId}"`)) {
-    const cur = allTires.find(t => t.id === cfg.tireId);
-    if (cur) tireOptsHtml = fmtOpt(cur) + tireOptsHtml;
-  }
+  const modelOptsHtml = modelList.map(fmtModelOpt).join("") +
+    `<option value="__CUSTOM__" ${isCustom ? "selected" : ""}>★ 選択肢にないタイヤ（サイズ・数値を手入力）</option>`;
 
   const tubeOpts = TUBE_OPTIONS.map(tb =>
     `<option value="${tb.id}" ${cfg.tubeId === tb.id ? "selected" : ""}>${tb.label}</option>`
@@ -882,7 +979,6 @@ function renderWheelBlock(setupKey, pos) {
     `<option value="${ins.id}" ${cfg.insertId === ins.id ? "selected" : ""}>${ins.label}</option>`
   ).join("");
 
-  const isCustom = cfg.tireId === "__CUSTOM__";
   const selectedTube = TUBE_OPTIONS.find(t => t.id === cfg.tubeId);
   const insertDisabled = !selectedTube || !selectedTube.isTubeless;
 
@@ -891,12 +987,17 @@ function renderWheelBlock(setupKey, pos) {
       <span>${posLabel} <span id="pro-badge-${setupKey}-${pos}"></span></span>
       <span id="res-${setupKey}-${pos}" style="font-variant-numeric:tabular-nums;">-- W</span>
     </div>
-    <div class="form-grid full" style="margin-bottom:8px;">
+    <div class="form-grid brand-model" style="margin-bottom:8px;">
       <label class="field">
-        <span>タイヤ銘柄（選択肢にない場合は一番下のカスタム入力）</span>
-        <select onchange="onTireChange('${setupKey}','${pos}', this.value)">
-          ${tireOptsHtml}
-          <option value="__CUSTOM__" ${isCustom ? "selected" : ""}>★ 選択肢にないタイヤ（サイズ・数値を手入力）</option>
+        <span>① ブランド</span>
+        <select onchange="onBrandChange('${setupKey}','${pos}', this.value)">
+          ${brandOptsHtml}
+        </select>
+      </label>
+      <label class="field">
+        <span>② タイヤモデル</span>
+        <select ${isCustom ? "disabled" : ""} onchange="onTireChange('${setupKey}','${pos}', this.value)">
+          ${modelOptsHtml}
         </select>
       </label>
     </div>
@@ -947,6 +1048,7 @@ function renderWheelBlock(setupKey, pos) {
         <select ${insertDisabled ? "disabled" : ""} onchange="onInsertChange('${setupKey}','${pos}', this.value)">${insertOpts}</select>
       </label>
     </div>
+    <div class="pressure-pill-bar" id="pres-${setupKey}-${pos}">推奨圧: -- bar (-- psi)</div>
     <div class="tire-meta" id="meta-${setupKey}-${pos}"></div>
   `;
 }
@@ -956,13 +1058,15 @@ function renderAllSelectors() {
   renderWheelBlock("b", "front"); renderWheelBlock("b", "rear");
 }
 
-// === 3. Calculation Engine ===
+// === 3. Calculation Engine (Recommended Pressure + Rolling Resistance) ===
 const BRR_SPEED_MS = 28.8 / 3.6;
 const BRR_LOAD_N = 42.5 * 9.80665;
+const BAR_TO_PSI = 14.5038;
 
 function getTireData(cfg) {
-  if (cfg.tireId === "__CUSTOM__") {
+  if (cfg.tireId === "__CUSTOM__" || cfg.brand === "__CUSTOM__") {
     return {
+      brand: "Custom",
       category: cfg.custom.category || "ROAD",
       name: `カスタム ${cfg.custom.width}C`,
       baseType: cfg.custom.baseType,
@@ -977,31 +1081,138 @@ function getTireData(cfg) {
   return allTires.find(t => t.id === cfg.tireId) || allTires[0];
 }
 
-function getDrumRRForPressure(tire, pLevel) {
-  const cat = tire.category || "ROAD";
-  if (IS_PRO_MODE) {
-    if (pLevel === "p1" && tire.rrP1 != null) return { rr: tire.rrP1, isProActual: true };
-    if (pLevel === "p2") return { rr: tire.rrBase, isProActual: false };
-    if (pLevel === "p3" && tire.rrP3 != null) return { rr: tire.rrP3, isProActual: true };
-    if (pLevel === "p4" && tire.rrP4 != null) return { rr: tire.rrP4, isProActual: true };
+// BRR standard test pressures (bar) for each width bracket (P1..P4)
+function getBrrTestPressuresBar(tire) {
+  const w = tire.measWidth || tire.nomWidth || 28;
+  if (tire.category === "CX") {
+    if (w <= 32) return [2.3, 3.0, 3.8, 4.6];
+    if (w <= 35) return [2.1, 2.8, 3.4, 4.1];
+    if (w <= 38) return [1.9, 2.6, 3.1, 3.7];
+    if (w <= 42) return [1.7, 2.3, 2.9, 3.4];
+    if (w <= 46) return [1.6, 2.1, 2.6, 3.2];
+    return [1.4, 1.9, 2.4, 2.9];
+  } else {
+    if (w <= 24) return [4.6, 6.1, 7.6, 9.1];
+    if (w <= 27) return [4.1, 5.5, 6.9, 8.3];
+    if (w <= 30) return [3.7, 5.0, 6.2, 7.4];
+    return [3.4, 4.6, 5.7, 6.9];
   }
-  if (pLevel === "p2") return { rr: tire.rrBase, isProActual: false };
-  const mult = EST_PRESSURE_MULT[cat][pLevel] || 1.0;
-  return { rr: tire.rrBase * mult, isProActual: false, isEstimatedP: true };
 }
 
-function calcWheel(cfg, loadKg, speedKmh, env) {
+// Calibrated Recommended Pressure Calculator (Silca / SRAM AXS modern wide-rim style)
+function calcRecommendedPressure(tire, pos, tube, insert, env) {
+  const rim = env.rimWidth || 21;
+  const effWidth = Math.max(21.0, (tire.measWidth || tire.nomWidth) + (rim - 18.0) * 0.35);
+
+  let avgBar = 4.95 * Math.pow(env.weight / 75.0, 0.78) * Math.pow(28.0 / effWidth, 1.80);
+  const biasRatio = (pos === "front" ? env.frontBias : (100 - env.frontBias)) / 50.0;
+  let bar = avgBar * Math.pow(biasRatio, 0.35);
+
+  // Clincher requires ~7% higher pressure for pinch-flat margin
+  if (!tube.isTubeless && tire.baseType !== "TU") bar *= 1.07;
+
+  // Surface condition adjustment
+  const s = env.surfaceFactor;
+  if (s <= 1.05) bar *= 1.06;
+  else if (s <= 1.12) bar *= 1.03;
+  else if (s <= 1.18) bar *= 1.00;
+  else if (s <= 1.28) bar *= 0.96;
+  else if (s <= 1.42) bar *= 0.90;
+  else if (s <= 1.60) bar *= 0.85;
+  else bar *= 0.68;
+
+  // Insert allowance
+  if (tube.isTubeless) {
+    if (insert.id === "road_light") bar -= 0.15;
+    else if (insert.id === "gravel_mid") bar -= 0.20;
+  }
+
+  bar = Math.max(1.3, bar);
+  const hooklessWarn = env.isHookless && bar > 5.0;
+  const appliedBar = hooklessWarn ? 5.0 : bar;
+
+  return {
+    recBar: bar,
+    appliedBar,
+    psi: Math.round(appliedBar * BAR_TO_PSI),
+    effWidth,
+    hooklessWarn
+  };
+}
+
+// Interpolate drum RR at target pressure (bar) using Pro 4-point curve if available, else continuous power-law estimate
+function getDrumRRAtBar(tire, targetBar) {
+  const ptsBar = getBrrTestPressuresBar(tire);
+  const hasAllPro = IS_PRO_MODE && tire.rrP1 != null && tire.rrP3 != null && tire.rrP4 != null;
+
+  if (hasAllPro) {
+    const ptsRR = [tire.rrP1, tire.rrBase, tire.rrP3, tire.rrP4];
+    if (targetBar <= ptsBar[0]) {
+      // Extrapolate gently below P1
+      const slope = (ptsRR[1] - ptsRR[0]) / (ptsBar[1] - ptsBar[0]);
+      return { rr: Math.max(4.0, ptsRR[0] + slope * (targetBar - ptsBar[0])), isProActual: true, isEstimatedP: false };
+    }
+    if (targetBar >= ptsBar[3]) {
+      const slope = (ptsRR[3] - ptsRR[2]) / (ptsBar[3] - ptsBar[2]);
+      return { rr: Math.max(4.0, ptsRR[3] + slope * (targetBar - ptsBar[3])), isProActual: true, isEstimatedP: false };
+    }
+    for (let i = 0; i < 3; i++) {
+      if (targetBar >= ptsBar[i] && targetBar <= ptsBar[i + 1]) {
+        const ratio = (targetBar - ptsBar[i]) / (ptsBar[i + 1] - ptsBar[i]);
+        return { rr: ptsRR[i] + ratio * (ptsRR[i + 1] - ptsRR[i]), isProActual: true, isEstimatedP: false };
+      }
+    }
+  }
+
+  // Fallback continuous curve anchored at BRR P2 test pressure (ptsBar[1])
+  const baseBar = ptsBar[1];
+  const exponent = tire.category === "CX" ? 0.36 : 0.24;
+  const mult = Math.pow(baseBar / Math.max(1.2, targetBar), exponent);
+  return { rr: tire.rrBase * mult, isProActual: false, isEstimatedP: Math.abs(targetBar - baseBar) > 0.2 };
+}
+
+function getDrumRRForSetting(tire, env, recPres) {
+  const pLevel = env.pressureLevel;
+  const ptsBar = getBrrTestPressuresBar(tire);
+
+  if (pLevel === "auto") {
+    return { ...getDrumRRAtBar(tire, recPres.appliedBar), usedBar: recPres.appliedBar };
+  }
+
+  const idx = { p1: 0, p2: 1, p3: 2, p4: 3 }[pLevel] ?? 1;
+  const usedBar = ptsBar[idx];
+  const cat = tire.category || "ROAD";
+
+  if (IS_PRO_MODE) {
+    if (pLevel === "p1" && tire.rrP1 != null) return { rr: tire.rrP1, isProActual: true, isEstimatedP: false, usedBar };
+    if (pLevel === "p2") return { rr: tire.rrBase, isProActual: false, isEstimatedP: false, usedBar };
+    if (pLevel === "p3" && tire.rrP3 != null) return { rr: tire.rrP3, isProActual: true, isEstimatedP: false, usedBar };
+    if (pLevel === "p4" && tire.rrP4 != null) return { rr: tire.rrP4, isProActual: true, isEstimatedP: false, usedBar };
+  }
+  if (pLevel === "p2") return { rr: tire.rrBase, isProActual: false, isEstimatedP: false, usedBar };
+  const mult = EST_PRESSURE_MULT[cat][pLevel] || 1.0;
+  return { rr: tire.rrBase * mult, isProActual: false, isEstimatedP: true, usedBar };
+}
+
+function calcWheel(cfg, pos, loadKg, speedKmh, env) {
   const tire = getTireData(cfg);
   const tube = TUBE_OPTIONS.find(t => t.id === cfg.tubeId) || TUBE_OPTIONS[1];
   const insert = tube.isTubeless
     ? (INSERT_OPTIONS.find(i => i.id === cfg.insertId) || INSERT_OPTIONS[0])
     : INSERT_OPTIONS[0];
 
-  const pRes = getDrumRRForPressure(tire, env.pressureLevel);
+  const recPres = calcRecommendedPressure(tire, pos, tube, insert, env);
+  const pRes = getDrumRRForSetting(tire, env, recPres);
+
+  // Determine pressure bracket for tube/insert delta
+  const ptsBar = getBrrTestPressuresBar(tire);
+  const effPLevel = env.pressureLevel === "auto"
+    ? (recPres.appliedBar <= ptsBar[0] + 0.25 ? "p1" : recPres.appliedBar <= ptsBar[1] + 0.25 ? "p2" : recPres.appliedBar <= ptsBar[2] + 0.25 ? "p3" : "p4")
+    : env.pressureLevel;
 
   let tubeDeltaW = 0;
   if (tire.category === "CX") {
-    const butylDelta = CX_BUTYL_DELTA_BY_P[env.pressureLevel] || 3.9;
+    const butylDelta = CX_BUTYL_DELTA_BY_P[effPLevel] || 3.9;
     if (tire.baseType === "TLR") tubeDeltaW = butylDelta * tube.cxRatio;
     else if (tire.baseType === "TT") tubeDeltaW = -butylDelta * (1 - tube.cxRatio);
   } else {
@@ -1009,22 +1220,26 @@ function calcWheel(cfg, loadKg, speedKmh, env) {
     else if (tire.baseType === "TT") tubeDeltaW = tube.roadDeltaTT;
   }
 
-  const insertDeltaW = (env.pressureLevel === "p1") ? insert.deltaLowP : insert.deltaNormal;
+  const insertDeltaW = (effPLevel === "p1") ? insert.deltaLowP : insert.deltaNormal;
   const brrAdjustedW = Math.max(4.0, pRes.rr + tubeDeltaW + insertDeltaW);
   const crrBase = brrAdjustedW / (BRR_SPEED_MS * BRR_LOAD_N);
   const crrReal = crrBase * env.surfaceFactor;
   const rrWatts = crrReal * (speedKmh / 3.6) * (loadKg * 9.80665);
   const totalWeightG = tire.weight + tube.weight + insert.weight;
 
-  return { tire, tube, insert, brrAdjustedW, crrReal, rrWatts, totalWeightG, isProActual: pRes.isProActual, isEstimatedP: !!pRes.isEstimatedP };
+  return {
+    tire, tube, insert, recPres, usedBar: pRes.usedBar,
+    brrAdjustedW, crrReal, rrWatts, totalWeightG,
+    isProActual: pRes.isProActual, isEstimatedP: !!pRes.isEstimatedP
+  };
 }
 
 function calcSetup(setupKey, speedKmh = state.env.speed) {
   const env = state.env;
   const frontLoad = env.weight * (env.frontBias / 100);
   const rearLoad = env.weight - frontLoad;
-  const front = calcWheel(state[setupKey].front, frontLoad, speedKmh, env);
-  const rear = calcWheel(state[setupKey].rear, rearLoad, speedKmh, env);
+  const front = calcWheel(state[setupKey].front, "front", frontLoad, speedKmh, env);
+  const rear = calcWheel(state[setupKey].rear, "rear", rearLoad, speedKmh, env);
 
   const gripVals = [front.tire.wetGrip, rear.tire.wetGrip].filter(v => v != null && !isNaN(v));
   const avgGrip = gripVals.length ? gripVals.reduce((a,b) => a + b, 0) / gripVals.length : null;
@@ -1050,12 +1265,26 @@ function updateAll() {
       const w = res[pos];
       document.getElementById(`res-${key}-${pos}`).textContent = `${w.rrWatts.toFixed(2)} W`;
       const pb = document.getElementById(`pro-badge-${key}-${pos}`);
-      if (w.isProActual) pb.innerHTML = `<span class="badge badge-pro">Pro実測</span>`;
-      else if (w.isEstimatedP) pb.innerHTML = `<span class="badge badge-est">空気圧推定</span>`;
+      if (w.isProActual) pb.innerHTML = `<span class="badge badge-pro">Pro実測補間</span>`;
+      else if (w.isEstimatedP) pb.innerHTML = `<span class="badge badge-est">圧補正</span>`;
       else pb.innerHTML = `<span class="badge ${w.tire.category==='CX'?'badge-cat-cx':'badge-cat-road'}">${w.tire.category==='CX'?'CX/Gravel':'Road'}</span>`;
 
+      // Recommended Pressure Banner
+      const presEl = document.getElementById(`pres-${key}-${pos}`);
+      presEl.classList.toggle("warn", w.recPres.hooklessWarn);
+      const calcNote = state.env.pressureLevel === "auto"
+        ? `装着想定幅 ${w.recPres.effWidth.toFixed(1)}mm`
+        : `計算圧 ${w.usedBar.toFixed(1)} bar`;
+      const warnMsg = w.recPres.hooklessWarn
+        ? `⚠ フックレス上限5.0bar超過（算出${w.recPres.recBar.toFixed(2)}→5.0bar制限）`
+        : calcNote;
+      presEl.innerHTML = `
+        <span class="pressure-main">推奨圧: ${w.recPres.appliedBar.toFixed(2)} bar (${w.recPres.psi} psi)</span>
+        <span style="font-size:0.76rem; color:${w.recPres.hooklessWarn ? 'var(--bad)' : 'var(--text-muted)'};">${warnMsg}</span>
+      `;
+
       document.getElementById(`meta-${key}-${pos}`).innerHTML = `
-        <span>幅: <strong>${w.tire.nomWidth}C (実測${w.tire.measWidth}mm)</strong></span>
+        <span>BRR幅: <strong>${w.tire.nomWidth}/${w.tire.measWidth}mm</strong></span>
         <span>補正Crr: <strong>${w.crrReal.toFixed(5)}</strong></span>
         <span>足回り: <strong>${w.totalWeightG}g</strong></span>
         <span>Grip: <strong>${w.tire.wetGrip ?? "--"}</strong></span>
@@ -1066,8 +1295,11 @@ function updateAll() {
 
   document.getElementById("kpi-a-rr").textContent = `${resA.totalRR.toFixed(2)} W`;
   document.getElementById("kpi-a-sub").textContent = `F: ${resA.front.rrWatts.toFixed(2)}W / R: ${resA.rear.rrWatts.toFixed(2)}W | 足回り: ${resA.totalWeightG}g`;
+  document.getElementById("kpi-a-pres").textContent = `推奨圧 F: ${resA.front.recPres.appliedBar.toFixed(2)} / R: ${resA.rear.recPres.appliedBar.toFixed(2)} bar (${resA.front.recPres.psi}/${resA.rear.recPres.psi} psi)`;
+
   document.getElementById("kpi-b-rr").textContent = `${resB.totalRR.toFixed(2)} W`;
   document.getElementById("kpi-b-sub").textContent = `F: ${resB.front.rrWatts.toFixed(2)}W / R: ${resB.rear.rrWatts.toFixed(2)}W | 足回り: ${resB.totalWeightG}g`;
+  document.getElementById("kpi-b-pres").textContent = `推奨圧 F: ${resB.front.recPres.appliedBar.toFixed(2)} / R: ${resB.rear.recPres.appliedBar.toFixed(2)} bar (${resB.front.recPres.psi}/${resB.rear.recPres.psi} psi)`;
 
   const diffRR = resA.totalRR - resB.totalRR;
   const diffSign = diffRR > 0 ? "+" : "";
@@ -1168,6 +1400,7 @@ function parseBrrTableText(rawText, category) {
 
     parsed.push({
       id: `${category.toLowerCase()}-imp-${normalizeName(name).replace(/\s+/g, "-")}`,
+      brand: extractBrand(name),
       category, name, year, baseType, nomWidth, measWidth, weight,
       rrP1: rrTokens[0], rrBase: rrTokens[1], rrP3: rrTokens[2] ?? null, rrP4: rrTokens[3] ?? null,
       wetGrip, puncture
@@ -1218,7 +1451,7 @@ function applyBrrImport() {
   }
   localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(savedMap.values())));
   allTires = loadMergedTires();
-  updateStatusPill(); renderAllSelectors(); renderDbTable(); updateAll();
+  populateDbBrandFilter(); updateStatusPill(); renderAllSelectors(); renderDbTable(); updateAll();
   document.getElementById("brr-paste-area").value = "";
   document.getElementById("brr-import-modal").close();
 }
@@ -1227,21 +1460,53 @@ function clearLocalOverrides() {
   if (!confirm("この端末に保存したPro取込データ・手動追加タイヤをすべて削除しますか？")) return;
   localStorage.removeItem(STORAGE_KEY);
   allTires = loadMergedTires();
-  updateStatusPill(); renderAllSelectors(); renderDbTable(); updateAll();
+  populateDbBrandFilter(); updateStatusPill(); renderAllSelectors(); renderDbTable(); updateAll();
   document.getElementById("brr-import-modal").close();
 }
 
-// === 6. Event Handlers & Table ===
+// === 6. Event Handlers (Brand -> Model) & Table ===
+function onBrandChange(setupKey, pos, brandVal) {
+  const cfg = state[setupKey][pos];
+  cfg.brand = brandVal;
+  if (brandVal === "__CUSTOM__") {
+    cfg.tireId = "__CUSTOM__";
+  } else {
+    const catTires = getFilteredTiresByCategory();
+    const candidates = (brandVal === "ALL" ? catTires : catTires.filter(t => t.brand === brandVal))
+      .sort((a, b) => a.rrBase - b.rrBase);
+    if (candidates.length) {
+      const keepCurrent = candidates.some(t => t.id === cfg.tireId);
+      if (!keepCurrent) {
+        cfg.tireId = candidates[0].id;
+        autoAdjustTubeForTire(setupKey, pos, candidates[0]);
+      }
+    }
+  }
+  renderWheelBlock(setupKey, pos);
+  updateAll();
+}
+
+function autoAdjustTubeForTire(setupKey, pos, t) {
+  if (!t) return;
+  if (t.baseType === "TT" && state[setupKey][pos].tubeId.startsWith("tlr_")) state[setupKey][pos].tubeId = "tpu_light";
+  else if (t.baseType === "TU") state[setupKey][pos].tubeId = "tubular_tape";
+  else if (t.baseType === "TLR" && state[setupKey][pos].tubeId === "tubular_tape") state[setupKey][pos].tubeId = "tlr_40";
+}
+
 function onTireChange(setupKey, pos, tireId) {
   state[setupKey][pos].tireId = tireId;
-  if (tireId !== "__CUSTOM__") {
+  if (tireId === "__CUSTOM__") {
+    state[setupKey][pos].brand = "__CUSTOM__";
+  } else {
     const t = allTires.find(x => x.id === tireId);
-    if (t && t.baseType === "TT" && state[setupKey][pos].tubeId.startsWith("tlr_")) state[setupKey][pos].tubeId = "tpu_light";
-    else if (t && t.baseType === "TU") state[setupKey][pos].tubeId = "tubular_tape";
-    else if (t && t.baseType === "TLR" && state[setupKey][pos].tubeId === "tubular_tape") state[setupKey][pos].tubeId = "tlr_40";
+    if (t) {
+      if (state[setupKey][pos].brand === "__CUSTOM__") state[setupKey][pos].brand = t.brand;
+      autoAdjustTubeForTire(setupKey, pos, t);
+    }
   }
   renderWheelBlock(setupKey, pos); updateAll();
 }
+
 function onCustomChange(setupKey, pos, field, value) { state[setupKey][pos].custom[field] = value; updateAll(); }
 function onTubeChange(setupKey, pos, tubeId) { state[setupKey][pos].tubeId = tubeId; renderWheelBlock(setupKey, pos); updateAll(); }
 function onInsertChange(setupKey, pos, insertId) { state[setupKey][pos].insertId = insertId; updateAll(); }
@@ -1255,6 +1520,8 @@ function resetAll() {
   document.getElementById("env-weight").value = state.env.weight;
   document.getElementById("env-speed").value = state.env.speed;
   document.getElementById("env-front-bias").value = state.env.frontBias;
+  document.getElementById("env-rim-width").value = String(state.env.rimWidth);
+  document.getElementById("env-hookless").checked = state.env.isHookless;
   document.getElementById("env-pressure-level").value = state.env.pressureLevel;
   document.getElementById("env-surface").value = state.env.surfaceFactor.toFixed(2);
   syncEnvLabels(); renderAllSelectors(); renderDbTable(); updateAll();
@@ -1269,12 +1536,14 @@ function syncEnvLabels() {
 function renderDbTable() {
   const q = document.getElementById("db-search").value.trim().toLowerCase();
   const catF = document.getElementById("db-filter-cat").value;
+  const brandF = document.getElementById("db-filter-brand").value;
   const typeF = document.getElementById("db-filter-type").value;
   const widthF = document.getElementById("db-filter-width").value;
 
   let list = allTires.filter(t => {
     if (q && !t.name.toLowerCase().includes(q)) return false;
     if (catF !== "ALL" && t.category !== catF) return false;
+    if (brandF !== "ALL" && t.brand !== brandF) return false;
     if (typeF !== "ALL" && t.baseType !== typeF) return false;
     if (widthF === "23-26" && !(t.nomWidth >= 23 && t.nomWidth <= 26)) return false;
     if (widthF === "28-30" && !(t.nomWidth >= 28 && t.nomWidth <= 30)) return false;
@@ -1295,7 +1564,8 @@ function renderDbTable() {
   document.getElementById("db-tbody").innerHTML = list.map(t => `
     <tr>
       <td><span class="badge ${t.category==='CX'?'badge-cat-cx':'badge-cat-road'}">${t.category==='CX'?'CX/Gravel':'Road'}</span></td>
-      <td><strong>${t.name}</strong> ${hasProData(t) ? '<span class="badge badge-pro">Pro</span>' : ''}</td>
+      <td>${t.brand}</td>
+      <td><strong>${stripBrandPrefix(t.name, t.brand)}</strong> ${hasProData(t) ? '<span class="badge badge-pro">Pro</span>' : ''}</td>
       <td class="num">${t.year}</td>
       <td>${t.baseType}</td>
       <td class="num">${t.nomWidth} / ${t.measWidth}</td>
@@ -1317,6 +1587,7 @@ function saveNewTire() {
   if (!name) { alert("銘柄名を入力してください。"); return; }
   const newTire = {
     id: "user-" + Date.now(),
+    brand: extractBrand(name),
     category: document.getElementById("new-cat").value,
     name, year: 2026,
     baseType: document.getElementById("new-type").value,
@@ -1332,7 +1603,7 @@ function saveNewTire() {
   saved.push(newTire);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
   allTires = loadMergedTires();
-  updateStatusPill(); renderAllSelectors(); renderDbTable(); updateAll();
+  populateDbBrandFilter(); updateStatusPill(); renderAllSelectors(); renderDbTable(); updateAll();
   document.getElementById("add-tire-modal").close();
   document.getElementById("new-name").value = "";
 }
@@ -1358,7 +1629,7 @@ function importDataJson(ev) {
       if (!Array.isArray(arr)) throw new Error("Invalid format");
       localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
       allTires = loadMergedTires();
-      updateStatusPill(); renderAllSelectors(); renderDbTable(); updateAll();
+      populateDbBrandFilter(); updateStatusPill(); renderAllSelectors(); renderDbTable(); updateAll();
       alert(`${arr.length}本のタイヤデータをローカルに読み込みました。`);
     } catch { alert("JSONの読み込みに失敗しました。"); }
   };
@@ -1370,22 +1641,26 @@ function importDataJson(ev) {
 document.getElementById("env-weight").addEventListener("input", e => { state.env.weight = +e.target.value; syncEnvLabels(); updateAll(); });
 document.getElementById("env-speed").addEventListener("input", e => { state.env.speed = +e.target.value; syncEnvLabels(); updateAll(); });
 document.getElementById("env-front-bias").addEventListener("input", e => { state.env.frontBias = +e.target.value; syncEnvLabels(); updateAll(); });
+document.getElementById("env-rim-width").addEventListener("change", e => { state.env.rimWidth = +e.target.value; updateAll(); });
+document.getElementById("env-hookless").addEventListener("change", e => { state.env.isHookless = e.target.checked; updateAll(); });
 document.getElementById("env-pressure-level").addEventListener("change", e => { state.env.pressureLevel = e.target.value; updateAll(); });
 document.getElementById("env-surface").addEventListener("change", e => { state.env.surfaceFactor = +e.target.value; updateAll(); });
 
 document.getElementById("db-search").addEventListener("input", renderDbTable);
 document.getElementById("db-filter-cat").addEventListener("change", renderDbTable);
+document.getElementById("db-filter-brand").addEventListener("change", renderDbTable);
 document.getElementById("db-filter-type").addEventListener("change", renderDbTable);
 document.getElementById("db-filter-width").addEventListener("change", renderDbTable);
 document.querySelectorAll("th[data-sort]").forEach(th => {
   th.addEventListener("click", () => {
     const key = th.dataset.sort;
     if (dbSort.key === key) dbSort.asc = !dbSort.asc;
-    else { dbSort.key = key; dbSort.asc = (key === "name" || key === "rrBase" || key === "weight"); }
+    else { dbSort.key = key; dbSort.asc = (key === "name" || key === "brand" || key === "rrBase" || key === "weight"); }
     renderDbTable();
   });
 });
 
+populateDbBrandFilter();
 syncEnvLabels();
 updateStatusPill();
 renderAllSelectors();
