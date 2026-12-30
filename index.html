@@ -474,18 +474,7 @@
       </label>
       <label class="field">
         <span>路面コンディション（圧＆抵抗に反映）</span>
-        <select id="env-surface">
-          <option value="drum">スチールドラム基準（×1.00）</option>
-          <option value="circuit">極上サーキット舗装（×1.10）</option>
-          <option value="road_good" selected>良好な公道アスファルト（×1.15）</option>
-          <option value="road_std">標準的な日本の公道（×1.25）</option>
-          <option value="road_rough">荒れた舗装・チップシール（×1.38）</option>
-          <option value="gravel_hard">締まったグラベル・林道（×1.50）</option>
-          <option value="gravel_rough">荒れたグラベル（×1.75）</option>
-          <option value="cx_dry">CXレース：ドライ・硬質ダート（目安 1.6〜1.8bar）</option>
-          <option value="cx_std">CXレース：標準・芝/土/キャンバー（目安 1.4〜1.6bar）</option>
-          <option value="cx_mud">CXレース：マッド・泥/深砂（目安 1.2〜1.4bar）</option>
-        </select>
+        <select id="env-surface"></select>
       </label>
     </div>
   </section>
@@ -559,7 +548,8 @@
     <div class="note-box">
       <strong>適正空気圧＆転がり抵抗の計算前提：</strong>
       <ul>
-        <li><strong>推奨適正空気圧（bar / psi）：</strong>システム総重量・前後配分・装着想定幅（BRR実測幅＋リム内幅補正）・TLR/クリンチャー・インサート有無・路面条件から算出（Silca / SRAM AXS 系の現代ワイドタイヤ基準に整合）。実走では±0.1〜0.2 barで微調整し、必ずタイヤ・リムの最大許容圧を守ってください。</li>
+        <li><strong>路面係数＆リム補正（再設計版）：</strong>UIと内部計算を単一定義で統一（良好舗装×1.12／標準公道×1.20／荒れた舗装×1.30／締まったグラベル×1.42／CX標準×1.75）。リム拡幅はBRR 18mm基準から+0.40mm/mmに統一し、Crr側は二重計上を排除した単一連続曲線（最大-1.5%、過大リム比>0.96で連続ペナルティ、未取込Road圧補正はBRR 186本実測平均に校正）を適用。</li>
+        <li><strong>推奨適正空気圧（bar / psi）：</strong>システム総重量・前後配分・装着想定幅・TLR/クリンチャー・インサート有無・路面条件から算出。実走では±0.1〜0.2 barで微調整し、必ずタイヤ・リムの最大許容圧を守ってください。</li>
         <li><strong>推奨圧自動連動モード：</strong>算出した推奨圧とBRRテスト圧の差から転がり抵抗を自動補正します（Pro取込済みタイヤは4点実測値から線形補間）。</li>
         <li><strong>基準RR：</strong>BRR公開値（単体・28.8 km/h・42.5 kg。Road=High圧 / CX・Gravel=Low圧）ベース。</li>
         <li class="pro-only"><strong>PROモード：</strong>取り込んだPro実測データは本端末のブラウザ（localStorage）にのみ保存されます。</li>
@@ -574,7 +564,7 @@
   <p style="margin:0 0 10px; font-size:0.79rem; color:var(--text-muted);">
     1. BRR（Proログイン状態）の Road Overview または CX/Gravel Overview を開く<br/>
     2. 一覧テーブルの行をコピー（<code>Ctrl+C</code> / <code>Cmd+C</code>）して下に貼り付け<br/>
-    3. <strong>自動検証ガード：</strong>範囲外（Road 4.5〜28W / CX 8〜38W）・整数誤読・逆転カーブ（P1 &lt; P2）は自動で弾きます
+    3. <strong>自動検証ガード：</strong>範囲外（Road 4.5〜35W / CX 8〜45W）・整数誤読・逆転カーブ（P1 &lt; P2）は自動で弾きます
   </p>
   <div class="form-grid" style="margin-bottom:8px;">
     <label class="field">
@@ -901,8 +891,8 @@ let corruptedLocalIssues = [];
 
 function getRrBounds(category) {
   return category === "CX"
-    ? { min: 8.0, max: 38.0, maxStep: 10.0 }
-    : { min: 4.5, max: 28.0, maxStep: 8.0 };
+    ? { min: 8.0, max: 45.0, maxStep: 10.0 }
+    : { min: 4.5, max: 35.0, maxStep: 8.0 };
 }
 
 function isValidRrNum(v, category) {
@@ -955,7 +945,7 @@ function sanitizeLocalRecord(s, prevBuiltin) {
   const measW = (typeof s.measWidth === "number" && s.measWidth >= 18 && s.measWidth <= 65) ? s.measWidth : (prevBuiltin?.measWidth ?? nomW);
   const weight = (typeof s.weight === "number" && s.weight >= 100 && s.weight <= 950) ? Math.round(s.weight) : (prevBuiltin?.weight ?? null);
   const wetGrip = (typeof s.wetGrip === "number" && s.wetGrip >= 30 && s.wetGrip <= 100) ? Math.round(s.wetGrip) : (prevBuiltin?.wetGrip ?? null);
-  const puncture = (typeof s.puncture === "number" && s.puncture >= 5 && s.puncture <= 120) ? Math.round(s.puncture) : (prevBuiltin?.puncture ?? null);
+  const puncture = (typeof s.puncture === "number" && s.puncture >= 5 && s.puncture <= 150) ? Math.round(s.puncture) : (prevBuiltin?.puncture ?? null);
 
   let rrP1 = (typeof s.rrP1 === "number" && Number.isFinite(s.rrP1)) ? s.rrP1 : null;
   let rrBase = (typeof s.rrBase === "number" && Number.isFinite(s.rrBase)) ? s.rrBase : null;
@@ -1075,7 +1065,8 @@ const TUBE_OPTIONS = [
 
 const CX_BUTYL_DELTA_BY_P = { p1: 5.1, p2: 3.9, p3: 3.2, p4: 2.8 };
 const EST_PRESSURE_MULT = {
-  ROAD: { p1: 1.07, p2: 1.00, p3: 0.95, p4: 0.91 },
+  // Road multipliers calibrated to BRR 186-tire measured mean (P1:1.179 / P3:0.896 / P4:0.839)
+  ROAD: { p1: 1.18, p2: 1.00, p3: 0.90, p4: 0.84 },
   CX:   { p1: 1.15, p2: 1.00, p3: 0.91, p4: 0.85 }
 };
 
@@ -1099,17 +1090,24 @@ const DEFAULT_STATE = {
 };
 
 const SURFACE_CONFIG = {
-  drum:         { factor: 1.00, mult: 1.06, isCx: false },
-  circuit:      { factor: 1.10, mult: 1.03, isCx: false },
-  road_good:    { factor: 1.15, mult: 1.00, isCx: false },
-  road_std:     { factor: 1.25, mult: 0.96, isCx: false },
-  road_rough:   { factor: 1.38, mult: 0.90, isCx: false },
-  gravel_hard:  { factor: 1.50, mult: 0.85, isCx: false },
-  gravel_rough: { factor: 1.75, mult: 0.74, isCx: false },
-  cx_dry:       { factor: 1.70, cxBase: 1.72, isCx: true },
-  cx_std:       { factor: 1.95, cxBase: 1.52, isCx: true },
-  cx_mud:       { factor: 2.35, cxBase: 1.32, isCx: true }
+  drum:         { factor: 1.00, mult: 1.05, isCx: false, cda: 0.27, label: "スチールドラム基準（×1.00）" },
+  circuit:      { factor: 1.06, mult: 1.02, isCx: false, cda: 0.27, label: "極上サーキット舗装（×1.06）" },
+  road_good:    { factor: 1.12, mult: 1.00, isCx: false, cda: 0.28, label: "良好な公道アスファルト（×1.12）" },
+  road_std:     { factor: 1.20, mult: 0.96, isCx: false, cda: 0.29, label: "標準的な日本の公道（×1.20）" },
+  road_rough:   { factor: 1.30, mult: 0.90, isCx: false, cda: 0.30, label: "荒れた舗装・チップシール（×1.30）" },
+  gravel_hard:  { factor: 1.42, mult: 0.82, isCx: false, cda: 0.34, label: "締まったグラベル・林道（×1.42）" },
+  gravel_rough: { factor: 1.62, mult: 0.68, isCx: false, cda: 0.36, label: "荒れたグラベル（×1.62）" },
+  cx_dry:       { factor: 1.55, cxBase: 1.72, isCx: true, cda: 0.38, label: "CXレース：ドライ・硬質（×1.55 / 1.6〜1.8bar帯）" },
+  cx_std:       { factor: 1.75, cxBase: 1.52, isCx: true, cda: 0.39, label: "CXレース：標準・芝/土（×1.75 / 1.4〜1.6bar帯）" },
+  cx_mud:       { factor: 2.08, cxBase: 1.32, isCx: true, cda: 0.40, label: "CXレース：マッド・泥/深砂（×2.08 / 1.2〜1.4bar帯）" }
 };
+
+function populateSurfaceSelect() {
+  const sel = document.getElementById("env-surface");
+  sel.innerHTML = Object.entries(SURFACE_CONFIG)
+    .map(([k, v]) => `<option value="${k}" ${state.env.surfaceKey === k ? "selected" : ""}>${v.label}</option>`)
+    .join("");
+}
 
 let state = structuredClone(DEFAULT_STATE);
 let barChart = null;
@@ -1140,9 +1138,11 @@ function updateStatusPill() {
   const el = document.getElementById("status-pill");
   if (IS_PRO_MODE) {
     const proCount = allTires.filter(hasProData).length;
+    let localCount = 0;
+    try { localCount = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").length; } catch {}
     el.innerHTML = proCount > 0
-      ? `<span class="badge badge-pro">Pro実測値取込済み: ${proCount} / ${allTires.length} 本</span>`
-      : `登録タイヤ: <strong>${allTires.length}本</strong>（Pro未取込）`;
+      ? `<span class="badge badge-pro">Pro実測: ${proCount}本</span>（ローカル差分 ${localCount}本 / 全 ${allTires.length}本）`
+      : `登録タイヤ: <strong>${allTires.length}本</strong>（ローカル差分 ${localCount}本 / Pro未取込）`;
   } else {
     el.innerHTML = `収録タイヤ: <strong>${allTires.length}本</strong>（Road ${allTires.filter(t=>t.category==="ROAD").length} / CX・Gravel ${allTires.filter(t=>t.category==="CX").length}）`;
   }
@@ -1393,7 +1393,8 @@ function getTireData(cfg) {
 
 // BRR standard test pressures (bar) for each width bracket (P1..P4)
 function getBrrTestPressuresBar(tire) {
-  const w = tire.measWidth || tire.nomWidth || 28;
+  // BRR assigns test pressure brackets by rounded integer measured width (e.g. 27.8->28, 30.4->30)
+  const w = Math.round(tire.measWidth || tire.nomWidth || 28);
   if (tire.category === "CX") {
     if (w <= 32) return [2.3, 3.0, 3.8, 4.6];
     if (w <= 35) return [2.1, 2.8, 3.4, 4.1];
@@ -1414,19 +1415,22 @@ function calcRecommendedPressure(tire, pos, tube, insert, env) {
   const rim = env.rimWidth || 21;
   const surf = SURFACE_CONFIG[env.surfaceKey] || SURFACE_CONFIG.road_good;
   const biasRatio = (pos === "front" ? env.frontBias : (100 - env.frontBias)) / 50.0;
-  let effWidth, bar;
+  const measW = tire.measWidth || tire.nomWidth || 28;
+  // BRR measures both Road and CX/Gravel on 18mm inner width rim -> unified +0.40mm per mm rim width
+  const effWidth = Math.max(21.0, measW + (rim - 18.0) * 0.40);
 
+  let bar;
+  let minFloor = 1.20;
   if (surf.isCx) {
-    // CX Race specific model (calibrated to 1.25 - 1.85 bar real-world CX racing)
-    effWidth = Math.max(28.0, (tire.measWidth || tire.nomWidth) + (rim - 21.0) * 0.35);
-    bar = surf.cxBase * Math.pow(env.weight / 75.0, 0.72) * Math.pow(33.0 / effWidth, 1.35);
+    // CX Race model calibrated at 33mm on 21mm rim (effWidth = 34.2mm), 75kg
+    bar = surf.cxBase * Math.pow(env.weight / 75.0, 0.72) * Math.pow(34.2 / effWidth, 1.30);
     bar *= Math.pow(biasRatio, 0.30);
     if (tire.baseType === "TU") bar -= 0.08;
     else if (!tube.isTubeless) bar += 0.15;
-    if (tube.isTubeless && insert.id !== "none") bar -= (insert.presDrop || 0.10);
+    if (tube.isTubeless && insert.id !== "none") bar -= (insert.presDrop || 0.12);
+    minFloor = measW >= 38 ? 1.20 : 1.15;
   } else {
     // Road & Gravel model (Silca / SRAM AXS modern wide-rim style)
-    effWidth = Math.max(21.0, (tire.measWidth || tire.nomWidth) + (rim - 18.0) * 0.35);
     const avgBar = 4.95 * Math.pow(env.weight / 75.0, 0.78) * Math.pow(28.0 / effWidth, 1.80);
     bar = avgBar * Math.pow(biasRatio, 0.35);
     if (!tube.isTubeless && tire.baseType !== "TU") bar *= 1.07;
@@ -1434,18 +1438,26 @@ function calcRecommendedPressure(tire, pos, tube, insert, env) {
     if (tube.isTubeless && insert.id !== "none") bar -= (insert.presDrop || 0.15);
   }
 
-  bar = Math.max(1.10, bar);
-  const hooklessWarn = env.isHookless && bar > 5.0;
-  const narrowForRimWarn = (tire.measWidth || tire.nomWidth) < (rim * 1.15);
-  const appliedBar = hooklessWarn ? 5.0 : bar;
+  bar = Math.max(minFloor, bar);
+
+  // Safety & compatibility checks
+  const hooklessOverBar = env.isHookless && bar > 5.0;
+  const hooklessNonTlr = env.isHookless && (tire.baseType === "TT" || !tube.isTubeless);
+  const hooklessNarrow = env.isHookless && ((tire.nomWidth || measW) < 28 || measW < rim + 4.0);
+  const narrowForRimWarn = measW < (rim * 1.15);
+  const roadOnCxWarn = surf.isCx && measW < 30;
+  const appliedBar = hooklessOverBar ? 5.0 : bar;
 
   return {
     recBar: bar,
     appliedBar,
     psi: Math.round(appliedBar * BAR_TO_PSI),
     effWidth,
-    hooklessWarn,
-    narrowForRimWarn
+    hooklessWarn: hooklessOverBar,
+    hooklessNonTlr,
+    hooklessNarrow,
+    narrowForRimWarn,
+    roadOnCxWarn
   };
 }
 
@@ -1489,7 +1501,7 @@ function getDrumRRAtBar(tire, targetBar) {
 
   // Fallback continuous curve anchored at BRR P2 test pressure (ptsBar[1])
   const baseBar = ptsBar[1];
-  const exponent = tire.category === "CX" ? 0.36 : 0.24;
+  const exponent = tire.category === "CX" ? 0.36 : (targetBar < baseBar ? 0.55 : 0.48);
   const mult = Math.pow(baseBar / Math.max(1.05, targetBar), exponent);
   return { rr: tire.rrBase * mult, isProActual: false, isEstimatedP: Math.abs(targetBar - baseBar) > 0.2 };
 }
@@ -1551,10 +1563,29 @@ function calcWheel(cfg, pos, loadKg, speedKmh, env) {
     else if (tire.baseType === "TT") tubeDeltaW = tube.roadDeltaTT;
   }
 
-  const insertDeltaW = (activeBar <= 2.2 || effPLevel === "p1") ? insert.deltaLowP : insert.deltaNormal;
+  const rim = env.rimWidth || 21;
+  const tireW = tire.measWidth || tire.nomWidth || 28;
+  const rimRatio = rim / tireW;
+
+  // Insert RR delta: low-pressure/CX reflects realistic foam/casing loss
+  let insertDeltaW = (activeBar <= 2.2 || effPLevel === "p1") ? insert.deltaLowP : insert.deltaNormal;
+  if (surf.isCx && insert.id !== "none") {
+    insertDeltaW = Math.max(insertDeltaW, (insert.weight || 40) * 0.012);
+  }
+
+  // Smooth single rim-width efficiency factor (no step jump, no double-counting)
+  let rimFactor = 1.0;
+  if (rimRatio <= 0.96) {
+    // Subtle real-world wide-rim stability gain (BRR 18mm vs 22/23mm shows drum Crr is near-neutral at equal bar; cap at -1.5%)
+    rimFactor = Math.max(0.985, 1.0 - Math.max(0.0, rim - 18.0) * 0.0020);
+  } else {
+    // Smooth penalty when rim becomes too wide relative to tire width (>0.96 ratio)
+    rimFactor = 0.990 + (rimRatio - 0.96) * 0.45;
+  }
+
   const brrAdjustedW = Math.max(4.0, pRes.rr + tubeDeltaW + insertDeltaW);
   const crrBase = brrAdjustedW / (BRR_SPEED_MS * BRR_LOAD_N);
-  const crrReal = crrBase * surf.factor;
+  const crrReal = crrBase * surf.factor * rimFactor;
   const rrWatts = crrReal * (speedKmh / 3.6) * (loadKg * 9.80665);
   const totalWeightG = tire.weight + tube.weight + insert.weight;
 
@@ -1581,7 +1612,9 @@ function calcSetup(setupKey, speedKmh = state.env.speed) {
 
 function estimateTimeDiffSec(deltaWatts, speedKmh) {
   const v = speedKmh / 3.6;
-  const dPdv = 1.5 * 1.225 * 0.28 * v * v + 1.0;
+  const surf = SURFACE_CONFIG[state.env.surfaceKey] || SURFACE_CONFIG.road_good;
+  const cda = surf.cda || 0.28;
+  const dPdv = 1.5 * 1.225 * cda * v * v + 1.0;
   const dv = -deltaWatts / dPdv;
   return (40000 / Math.max(2, v + dv)) - (40000 / v);
 }
@@ -1605,16 +1638,22 @@ function updateAll() {
 
       // Recommended Pressure Banner
       const presEl = document.getElementById(`pres-${key}-${pos}`);
-      const hasWarn = w.recPres.hooklessWarn || w.recPres.narrowForRimWarn;
+      const hasWarn = w.recPres.hooklessWarn || w.recPres.hooklessNonTlr || w.recPres.hooklessNarrow || w.recPres.narrowForRimWarn || w.recPres.roadOnCxWarn;
       presEl.classList.toggle("warn", hasWarn);
       const calcNote = state.env.pressureLevel === "auto"
         ? `装着想定幅 ${w.recPres.effWidth.toFixed(1)}mm`
         : `計算適用圧 ${w.usedBar.toFixed(2)} bar (${Math.round(w.usedBar * BAR_TO_PSI)} psi)`;
       let warnMsg = calcNote;
-      if (w.recPres.narrowForRimWarn) {
+      if (w.recPres.hooklessNonTlr) {
+        warnMsg = `⚠ フックレスはTLR専用（クリンチャー/チューブ装着注意）`;
+      } else if (w.recPres.narrowForRimWarn) {
         warnMsg = `⚠ リム内幅(${state.env.rimWidth}mm)に対しタイヤ幅が細すぎます`;
+      } else if (w.recPres.hooklessNarrow) {
+        warnMsg = `⚠ フックレス推奨幅未満（28C以上・リム幅+4mm以上推奨）`;
       } else if (w.recPres.hooklessWarn) {
         warnMsg = `⚠ フックレス上限5.0bar超過（算出${w.recPres.recBar.toFixed(2)}→5.0bar制限）`;
+      } else if (w.recPres.roadOnCxWarn) {
+        warnMsg = `⚠ 30mm未満のタイヤにCX競技モードを適用中`;
       }
       presEl.innerHTML = `
         <span class="pressure-main">推奨圧: ${w.recPres.appliedBar.toFixed(2)} bar (${w.recPres.psi} psi)</span>
@@ -1735,12 +1774,20 @@ function parseBrrTableText(rawText, category) {
     const baseType = anchor[3];
     const rest = anchor[4];
 
-    // Match all slash-pairs (including 3-tuples like "80 / 71 / 89" or "28 / 28.0 / 25.4")
-    const slashGroups = [...rest.matchAll(/(?:Pro|\d+(?:\.\d+)?)(?:\s*\/\s*(?:Pro|\d+(?:\.\d+)?))+/g)]
-      .map(m => ({ text: m[0], index: m.index, end: m.index + m[0].length, parts: m[0].split(/\s*\/\s*/).map(p => p === "Pro" ? null : parseFloat(p)) }));
+    // Match all slash-groups including "--" (e.g. "28 / 27.8", "33 / 71 / 46", "-- / -- / --")
+    const slashGroups = [...rest.matchAll(/(?:Pro|--|\d+(?:\.\d+)?)(?:\s*\/\s*(?:Pro|--|\d+(?:\.\d+)?))+/g)]
+      .map(m => ({
+        text: m[0],
+        index: m.index,
+        end: m.index + m[0].length,
+        parts: m[0].split(/\s*\/\s*/).map(p => (p === "Pro" || p === "--") ? null : parseFloat(p))
+      }));
 
-    // Find Width group (first pair with 18..65 mm) and Weight group (first pair after Width with 100..950 g)
-    const widthIdx = slashGroups.findIndex(g => g.parts.length >= 2 && g.parts[0] >= 18 && g.parts[0] <= 65 && (g.parts[1] == null || (g.parts[1] >= 18 && g.parts[1] <= 65)));
+    // 1) Width group (18..65 mm)
+    const widthIdx = slashGroups.findIndex(g =>
+      g.parts.length >= 2 && g.parts[0] != null && g.parts[0] >= 18 && g.parts[0] <= 65 &&
+      (g.parts[1] == null || (g.parts[1] >= 18 && g.parts[1] <= 65))
+    );
     if (widthIdx === -1) {
       rejected.push({ name, reason: "幅(mm)列が見つかりません", excerpt: rest.slice(0, 70) });
       continue;
@@ -1749,7 +1796,12 @@ function parseBrrTableText(rawText, category) {
     const nomWidth = widthGrp.parts[0];
     const measWidth = widthGrp.parts[1] ?? nomWidth;
 
-    const weightIdx = slashGroups.findIndex((g, idx) => idx > widthIdx && g.parts.length >= 2 && g.parts[0] >= 100 && g.parts[0] <= 950 && (g.parts[1] == null || (g.parts[1] >= 100 && g.parts[1] <= 950)));
+    // 2) Weight group (after Width; allow spec=0 like "0 / 190" for older BRR rows)
+    const weightIdx = slashGroups.findIndex((g, idx) =>
+      idx > widthIdx && g.parts.length >= 2 &&
+      g.parts[1] != null && g.parts[1] >= 100 && g.parts[1] <= 950 &&
+      (g.parts[0] == null || g.parts[0] === 0 || (g.parts[0] >= 100 && g.parts[0] <= 950))
+    );
     if (weightIdx === -1) {
       rejected.push({ name, reason: "重量(g)列が見つかりません", excerpt: rest.slice(widthGrp.index, widthGrp.index + 80) });
       continue;
@@ -1757,9 +1809,23 @@ function parseBrrTableText(rawText, category) {
     const weightGrp = slashGroups[weightIdx];
     const weight = Math.round(weightGrp.parts[1] ?? weightGrp.parts[0]);
 
-    // Slice strictly BETWEEN Weight and the NEXT slash-group (so WetGrip/Puncture/KnobHeight never leak in!)
-    const nextSlashAfterWeight = slashGroups[weightIdx + 1];
-    const rrZone = (nextSlashAfterWeight ? rest.slice(weightGrp.end, nextSlashAfterWeight.index) : rest.slice(weightGrp.end)).trim();
+    // 3) Skip optional BRR Pro 3-tuple column right after Weight (Tread/Casing/% like "33 / 71 / 46")
+    let rrStartIdx = weightGrp.end;
+    let nextGrpIdx = weightIdx + 1;
+    if (nextGrpIdx < slashGroups.length) {
+      const cand = slashGroups[nextGrpIdx];
+      const between = rest.slice(weightGrp.end, cand.index).trim();
+      if (between === "" && cand.parts.length === 3) {
+        rrStartIdx = cand.end;
+        nextGrpIdx += 1;
+      }
+    }
+
+    // 4) Extract RR tokens strictly between rrStartIdx and the next slash-group (WetGrip / KnobHeight)
+    const nextSlash = slashGroups[nextGrpIdx] || null;
+    let rrZone = (nextSlash ? rest.slice(rrStartIdx, nextSlash.index) : rest.slice(rrStartIdx)).trim();
+    // Strip leading "--" placeholder when Tread/Casing/% is missing on older tires
+    rrZone = rrZone.replace(/^(?:--\s+)+/, "").trim();
 
     const rrRawTokens = [];
     const tokenRe = /(Pro|\d+(?:\.\d+)?)/g;
@@ -1778,7 +1844,6 @@ function parseBrrTableText(rawText, category) {
       continue;
     }
 
-    // Reject if ALL numeric tokens are integers (real BRR watts always have decimals like 8.4 / 10.0)
     const numericTokenStrs = rrRawTokens.filter(tok => tok !== "Pro");
     const hasAnyDecimal = numericTokenStrs.some(tok => tok.includes("."));
     const chk = checkCurveValidity(category, rrNums[0] ?? null, rrNums[1], rrNums[2] ?? null, rrNums[3] ?? null);
@@ -1791,15 +1856,17 @@ function parseBrrTableText(rawText, category) {
       continue;
     }
 
-    // Parse Wet Grip & Puncture strictly from slash-groups AFTER weight
+    // 5) Parse Wet Grip & Puncture strictly from slash-groups AFTER RR
     let wetGrip = null, puncture = null;
-    const afterGroups = slashGroups.slice(weightIdx + 1);
+    const afterGroups = slashGroups.slice(nextGrpIdx);
     for (let i = 0; i < afterGroups.length; i++) {
       const g = afterGroups[i];
-      if (wetGrip == null && g.parts.length === 3 && g.parts[0] != null && g.parts[0] >= 40 && g.parts[0] <= 100) {
-        wetGrip = Math.round(g.parts[0]);
+      if (g.parts.length === 3) {
+        if (g.parts[0] != null && g.parts[0] >= 40 && g.parts[0] <= 100) {
+          wetGrip = Math.round(g.parts[0]);
+        }
         const nextG = afterGroups[i + 1];
-        if (nextG && nextG.parts.length === 2 && nextG.parts[0] != null && nextG.parts[0] >= 10 && nextG.parts[0] <= 120) {
+        if (nextG && nextG.parts.length === 2 && nextG.parts[0] != null && nextG.parts[0] >= 10 && nextG.parts[0] <= 150) {
           puncture = Math.round(nextG.parts[0]);
         }
         break;
@@ -1872,7 +1939,7 @@ function applyBrrImport() {
     if (!chk.ok) continue;
     const key = t.category + "::" + normalizeName(t.name);
     const prev = savedMap.get(key) || {};
-    savedMap.set(key, { ...prev, ...t, wetGrip: t.wetGrip ?? prev.wetGrip ?? null, puncture: t.puncture ?? prev.puncture ?? null });
+    savedMap.set(key, { ...prev, ...t, isEstimatedRR: false, wetGrip: t.wetGrip ?? prev.wetGrip ?? null, puncture: t.puncture ?? prev.puncture ?? null });
   }
   localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(savedMap.values())));
   allTires = loadMergedTires();
@@ -2113,10 +2180,22 @@ function saveNewTire() {
 
 function exportDataJson() {
   if (!IS_PRO_MODE) return;
-  const blob = new Blob([JSON.stringify(allTires, null, 2)], { type: "application/json" });
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch {}
+  if (!Array.isArray(saved) || !saved.length) {
+    alert("書き出すローカルPro/カスタムデータがありません（内蔵データのみの状態です）。");
+    return;
+  }
+  const payload = {
+    schema: "brr-sim-local-diff-v1",
+    exportedAt: new Date().toISOString(),
+    count: saved.length,
+    tires: saved
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "brr-pro-tires-local.json";
+  a.download = `brr-pro-diff-${saved.length}tires.json`;
   a.click();
   URL.revokeObjectURL(a.href);
 }
@@ -2128,21 +2207,30 @@ function importDataJson(ev) {
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      const arr = JSON.parse(reader.result);
-      if (!Array.isArray(arr)) throw new Error("Invalid format");
-      const valid = [];
-      let skipped = 0;
+      const parsed = JSON.parse(reader.result);
+      const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.tires) ? parsed.tires : null);
+      if (!arr) throw new Error("Invalid format");
+
+      let existing = [];
+      try { existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch {}
+      const mergedMap = new Map(existing.map(x => [(x.category === "CX" ? "CX" : "ROAD") + "::" + normalizeName(x.name), x]));
+
+      let imported = 0, skipped = 0;
       for (const item of arr) {
         if (!item || !item.name) { skipped++; continue; }
         const cat = item.category === "CX" ? "CX" : "ROAD";
         const chk = checkCurveValidity(cat, item.rrP1 ?? null, item.rrBase ?? null, item.rrP3 ?? null, item.rrP4 ?? null);
-        if (chk.ok) valid.push(item); else skipped++;
+        if (!chk.ok) { skipped++; continue; }
+        const key = cat + "::" + normalizeName(item.name);
+        const prev = mergedMap.get(key) || {};
+        mergedMap.set(key, { ...prev, ...item, category: cat, isEstimatedRR: !!item.isEstimatedRR && item.rrP1 == null && item.rrP3 == null });
+        imported++;
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(valid));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(mergedMap.values())));
       allTires = loadMergedTires();
       renderCorruptBanner();
       populateDbBrandFilter(); updateStatusPill(); renderAllSelectors(); renderDbTable(); updateAll();
-      alert(`${valid.length}本を読み込みました。${skipped ? `（異常値・不正形式 ${skipped}本は除外）` : ""}`);
+      alert(`${imported}本をローカルDBへマージしました（合計ローカル保存: ${mergedMap.size}本）。${skipped ? `（異常値・不正形式 ${skipped}本は除外）` : ""}`);
     } catch { alert("JSONの読み込みに失敗しました。"); }
   };
   reader.readAsText(file);
@@ -2181,6 +2269,7 @@ document.querySelectorAll("th[data-sort]").forEach(th => {
   });
 });
 
+populateSurfaceSelect();
 renderCorruptBanner();
 populateDbBrandFilter();
 syncEnvLabels();
